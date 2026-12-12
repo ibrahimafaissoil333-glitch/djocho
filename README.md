@@ -1,44 +1,48 @@
 # DJOCHO — la liste partagée du groupe
 
 Application web pour organiser une sortie entre amis ou en famille (pique-nique, randonnée, barbecue…).
-Chacun ouvre le même lien sur son téléphone et indique ce qu'il apporte. La liste se met à jour
-chez tout le monde automatiquement.
+L'organisateur crée un compte et sa sortie, puis partage son lien unique sur WhatsApp.
+Chacun ouvre le lien et indique ce qu'il apporte ; la liste se met à jour chez tout le monde.
 
 ## Fonctionnalités
 
+- **Comptes organisateurs** : création de compte et connexion (email + mot de passe)
+- **Plusieurs sorties par compte**, chacune avec **son lien unique** (`/e/XXXXXXXXXX`)
+- **Partage en un clic** sur WhatsApp, ou copie du lien
+- **Invités sans compte** : avec le lien, chacun ajoute ce qu'il apporte
+- **Sorties cloisonnées** : on ne voit que la sortie dont on a le lien ; un autre organisateur ne voit jamais vos sorties
 - **6 catégories** : viande et grillades, dessert, cotisation, accompagnement, boisson, matériel
-- **Ajouter, modifier, supprimer** un élément, avec une quantité et une photo
-- **Cocher** ce qui est réglé : le prénom de la personne s'affiche
-- **Cagnotte** : total prévu et total versé pour les cotisations
-- **Participants** : « Je viens » avec le nombre de personnes en plus, et le total
-- **Événement** : titre, date, lieu, message, logo, jauge « prêt à X % » et compte à rebours
-- **Synchronisation automatique** toutes les 3 secondes, sans recharger la page
-- Pas de compte à créer : le prénom est retenu sur le téléphone
+- **Cocher** ce qui est réglé (avec le prénom), **cagnotte**, **photos**, **participants**
+- **Jauge « prêt à X % »** et compte à rebours ; synchronisation automatique toutes les 3 secondes
 
 ## Technologies
 
 | Partie | Outil |
 |---|---|
 | Interface | HTML, CSS, JavaScript (sans framework) |
-| API | Fonction serveur Vercel en Node.js (`api/djocho.js`) |
+| API | Fonctions serveur Vercel en Node.js (`api/`) |
 | Base de données | PostgreSQL sur Neon (`@neondatabase/serverless`) |
 | Hébergement | Vercel |
 
 ## Architecture
 
 ```
-Navigateur ──fetch──> /api/djocho (Vercel, Node.js) ──SQL──> PostgreSQL (Neon)
+Navigateur ──fetch──> /api/auth    (comptes)
+                      /api/events  (mes sorties : créer, modifier, supprimer)
+                      /api/djocho  (la liste d'une sortie, par son lien)
+                           └──SQL──> PostgreSQL (Neon)
 ```
 
-- La page ne parle jamais directement à la base. L'adresse de la base (`DATABASE_URL`) reste
-  secrète, dans les variables d'environnement de Vercel.
-- Chaque écriture augmente un numéro de version (`djocho_rev`). Toutes les 3 secondes, la page
-  envoie la version qu'elle connaît : si rien n'a changé, le serveur répond en quelques octets ;
-  sinon il renvoie la liste à jour.
-- Les photos sont chargées à part et gardées en cache, pour que la synchronisation reste légère.
-- Le serveur vérifie chaque donnée (catégorie, longueurs, montants, format des images,
-  identifiants) et la base a ses propres contraintes (`schema.sql`). Les requêtes SQL sont
-  paramétrées, et tout texte est échappé à l'affichage.
+## Sécurité
+
+- Mots de passe stockés sous forme d'empreinte **scrypt** (jamais en clair).
+- Session dans un cookie **HttpOnly, Secure, SameSite=Lax** ; la base ne garde que l'empreinte SHA-256 du jeton.
+- Limite de **8 essais de connexion** par 15 minutes et par email.
+- Toutes les requêtes sur une sortie sont filtrées par son identifiant ; un organisateur ne peut
+  modifier ou supprimer que ses propres sorties.
+- Liens de sortie aléatoires (10 caractères), requêtes SQL paramétrées, données validées côté
+  serveur et contraintes dans la base (`schema.sql`), texte échappé à l'affichage.
+- Les écritures n'acceptent que du JSON du même site (protection contre les requêtes d'autres sites).
 
 ## Installer sa propre version
 

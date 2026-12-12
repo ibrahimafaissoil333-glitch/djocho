@@ -1,17 +1,42 @@
--- DJOCHO · schéma de la base PostgreSQL (Neon)
-create table djocho_event (
-  id int primary key default 1 check (id = 1),
-  titre text not null default 'DJOCHO' check (length(titre) <= 80),
+-- DJOCHO · schéma PostgreSQL (Neon)
+-- Comptes organisateurs, sorties avec lien unique, et la liste de chaque sortie.
+
+create table app_users (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique check (length(email) between 3 and 200),
+  name text not null check (length(name) between 1 and 40),
+  pass text not null,                       -- empreinte scrypt, jamais le mot de passe en clair
+  created_at timestamptz not null default now()
+);
+
+create table app_sessions (
+  token_hash text primary key,              -- empreinte SHA-256 du jeton du cookie
+  user_id uuid not null references app_users(id) on delete cascade,
+  expires_at timestamptz not null
+);
+create index on app_sessions (user_id);
+
+create table app_login_fail (email text not null, at timestamptz not null default now());
+create index on app_login_fail (email, at);
+
+create table events (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[A-Za-z0-9]{10}$'),   -- le lien unique /e/<slug>
+  owner_id uuid not null references app_users(id) on delete cascade,
+  titre text not null default 'DJOCHO' check (length(titre) between 1 and 80),
   date_event text not null default '' check (length(date_event) <= 40),
   lieu text not null default '' check (length(lieu) <= 120),
   infos text not null default '' check (length(infos) <= 500),
   logo text check (logo is null or length(logo) <= 200000),
+  rev bigint not null default 0,            -- augmente à chaque modification (synchronisation)
+  created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-insert into djocho_event (id) values (1);
+create index on events (owner_id);
 
-create table djocho_items (
+create table event_items (
   id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references events(id) on delete cascade,
   categorie text not null check (categorie in ('VIANDE ET GRILLADES','DESSERT','COTISATION','ACCOMPAGNEMENT','BOISSON','MATÉRIEL')),
   nom text not null check (length(nom) between 1 and 120),
   quantite text not null default '' check (length(quantite) <= 60),
@@ -22,15 +47,13 @@ create table djocho_items (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index on djocho_items (created_at);
+create index on event_items (event_id, created_at);
 
-create table djocho_participants (
+create table event_participants (
   id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references events(id) on delete cascade,
   nom text not null check (length(nom) between 1 and 40),
   accompagnants int not null default 0 check (accompagnants between 0 and 50),
   created_at timestamptz not null default now()
 );
-
--- numéro de version : augmente à chaque modification, pour la synchronisation
-create table djocho_rev (id int primary key default 1 check (id = 1), rev bigint not null default 0);
-insert into djocho_rev (id, rev) values (1, 0);
+create index on event_participants (event_id, created_at);
