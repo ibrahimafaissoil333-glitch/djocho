@@ -1,21 +1,38 @@
 // La liste d'UNE sortie, retrouvée par son lien unique.
-// Les invités n'ont pas besoin de compte : connaître le lien suffit.
+// Les invités n'ont pas besoin de compte, mais il leur faut le lien ET le code d'accès
+// à 6 chiffres que l'organisateur leur donne. L'organisateur connecté passe sans code.
 // Aucune requête ne peut lire ou modifier une autre sortie que celle du lien.
-import { route, defaultSql, Bad, text, uuid, slug, image, jsonBody, currentUser } from "./_lib.js";
+import { route, defaultSql, Bad, text, uuid, slug, image, jsonBody, currentUser, clientIp, sameCode } from "./_lib.js";
 
 const CATS = ["VIANDE ET GRILLADES", "DESSERT", "COTISATION", "ACCOMPAGNEMENT", "BOISSON", "MATÉRIEL"];
 
 async function findEvent(sql, s) {
-  const r = await sql`select id, owner_id, rev from events where slug = ${slug(s)}`;
+  const r = await sql`select id, owner_id, rev, access_code from events where slug = ${slug(s)}`;
   if (!r[0]) throw new Bad("cette sortie n'existe pas ou a été supprimée", 404);
   return r[0];
 }
 
+// Porte d'entrée : organisateur connecté, ou bon code d'accès.
+// Trop d'essais ratés = blocage 15 minutes (par appareil, et pour la sortie entière).
+async function checkAccess(sql, req, ev) {
+  const user = await currentUser(sql, req);
+  if (user && user.id === ev.owner_id) return user;
+  const code = String((req.headers && req.headers["x-code-acces"]) || "").trim().slice(0, 12);
+  const ip = clientIp(req);
+  const f = await sql`select count(*) filter (where ip = ${ip})::int as moi, count(*)::int as tous
+                      from event_code_fail where event_id = ${ev.id} and at > now() - interval '15 minutes'`;
+  if (f[0].moi >= 10 || f[0].tous >= 100) throw new Bad("trop d'essais, réessaie dans 15 minutes", 429);
+  if (!code) throw Object.assign(new Bad("code d'accès requis", 403), { needCode: true });
+  if (!sameCode(code, ev.access_code)) {
+    await sql`insert into event_code_fail (event_id, ip) values (${ev.id}, ${ip})`;
+    throw Object.assign(new Bad("code d'accès incorrect", 403), { needCode: true });
+  }
+  return user;
+}
+
 async function snapshot(sql, ev, user) {
   const [e, items, people] = await sql.transaction([
-    sql`select id, titre, date_event, lieu, infos, rev, logo is not null as has_logo,
-               extract(epoch from updated_at)::bigint::text as logo_v
-          from events where id = ${ev.id}`,
+    sql`select id, titre, date_event, lieu, infos, rev from events where id = ${ev.id}`,
     sql`select id, categorie, nom, quantite, montant::float8 as montant, valide, checked_by,
                photo is not null as has_photo, extract(epoch from updated_at)::bigint::text as photo_v
           from event_items where event_id = ${ev.id} order by created_at, id`,
@@ -25,6 +42,7 @@ async function snapshot(sql, ev, user) {
   const rev = Number(event.rev);
   delete event.rev;
   event.is_owner = !!user && user.id === ev.owner_id;
+  if (event.is_owner) event.access_code = ev.access_code;   // le code n'est montré qu'à l'organisateur
   return { rev, items, participants: people, event };
 }
 
@@ -73,23 +91,21 @@ export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
   if (req.method === "GET") {
     const q = req.query || {};
     const ev = await findEvent(sql, q.e);
+    const user = await checkAccess(sql, req, ev);
     if (q.photo) {
       const r = await sql`select photo from event_items where id = ${uuid(q.photo)} and event_id = ${ev.id}`;
       return res.status(200).json({ data: r[0] ? r[0].photo : null });
-    }
-    if (q.logo) {
-      const r = await sql`select logo from events where id = ${ev.id}`;
-      return res.status(200).json({ data: r[0].logo });
     }
     const known = Number(q.rev);
     if (Number.isFinite(known) && known >= 0 && Number(ev.rev) === known) {
       return res.status(200).json({ rev: known, changed: false });
     }
-    return res.status(200).json(await snapshot(sql, ev, await currentUser(sql, req)));
+    return res.status(200).json(await snapshot(sql, ev, user));
   }
   if (req.method === "POST") {
     const b = jsonBody(req);
     const ev = await findEvent(sql, b.e);
+    await checkAccess(sql, req, ev);
     const q = await write(sql, ev, b);
     await sql.transaction([q, sql`update events set rev = rev + 1 where id = ${ev.id}`]);
     return res.status(200).json({ ok: true });

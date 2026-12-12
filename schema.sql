@@ -22,6 +22,8 @@ create index on app_login_fail (email, at);
 create table events (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[A-Za-z0-9]{10}$'),   -- le lien unique /e/<slug>
+  access_code text not null default lpad((floor(random()*1000000))::int::text, 6, '0')
+    check (access_code ~ '^[0-9]{6}$'),                          -- code d'accès à 6 chiffres
   owner_id uuid not null references app_users(id) on delete cascade,
   titre text not null default 'DJOCHO' check (length(titre) between 1 and 80),
   date_event text not null default '' check (length(date_event) <= 40),
@@ -57,3 +59,11 @@ create table event_participants (
   created_at timestamptz not null default now()
 );
 create index on event_participants (event_id, created_at);
+
+-- essais de code d'accès ratés (blocage après 10 essais par appareil, 100 par sortie, sur 15 minutes)
+create table event_code_fail (
+  event_id uuid not null references events(id) on delete cascade,
+  ip text not null default '',
+  at timestamptz not null default now()
+);
+create index on event_code_fail (event_id, at);

@@ -1,5 +1,6 @@
-// Les sorties d'un organisateur : il ne voit et ne gère que les siennes.
-import { route, defaultSql, Bad, text, uuid, image, eventDate, jsonBody, currentUser, newSlug } from "./_lib.js";
+// Les sorties d'un organisateur : il ne voit et ne gère que les siennes,
+// et c'est lui qui connaît (et peut changer) le code d'accès de chacune.
+import { route, defaultSql, Bad, text, uuid, eventDate, jsonBody, currentUser, newSlug, newCode } from "./_lib.js";
 
 export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
   const user = await currentUser(sql, req);
@@ -7,7 +8,7 @@ export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
 
   if (req.method === "GET") {
     const events = await sql`
-      select e.id, e.slug, e.titre, e.date_event, e.lieu,
+      select e.id, e.slug, e.access_code, e.titre, e.date_event, e.lieu,
              (select count(*)::int from event_items i where i.event_id = e.id) as nb_items,
              (select coalesce(sum(1 + p.accompagnants), 0)::int from event_participants p where p.event_id = e.id) as nb_pers
         from events e where e.owner_id = ${user.id} order by e.created_at desc`;
@@ -22,11 +23,11 @@ export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
     if (n[0].n >= 50) throw new Bad("50 sorties maximum par compte");
     for (let i = 0; i < 5; i++) {
       const s = newSlug();
-      const r = await sql`insert into events (slug, owner_id, titre, date_event, lieu, infos)
-                          values (${s}, ${user.id}, ${titre}, ${eventDate(b.date_event)},
+      const r = await sql`insert into events (slug, access_code, owner_id, titre, date_event, lieu, infos)
+                          values (${s}, ${newCode()}, ${user.id}, ${titre}, ${eventDate(b.date_event)},
                                   ${text(b.lieu, 120, "Lieu")}, ${text(b.infos, 500, "Message")})
-                          on conflict (slug) do nothing returning slug`;
-      if (r[0]) return res.status(200).json({ slug: r[0].slug });
+                          on conflict (slug) do nothing returning slug, access_code`;
+      if (r[0]) return res.status(200).json({ slug: r[0].slug, code: r[0].access_code });
     }
     throw new Bad("réessaie", 500);
   }
@@ -40,11 +41,13 @@ export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
     if (!r[0]) throw new Bad("sortie introuvable", 404);
     return res.status(200).json({ ok: true });
   }
-  if (b.action === "setLogo") {
-    const r = await sql`update events set logo = ${image(b.logo, 200000)}, rev = rev + 1, updated_at = now()
-                        where id = ${id} and owner_id = ${user.id} returning id`;
+  if (b.action === "newCode") {
+    // Nouveau code : l'ancien ne marche plus (utile si le code a circulé).
+    const r = await sql`update events set access_code = ${newCode()}, rev = rev + 1, updated_at = now()
+                        where id = ${id} and owner_id = ${user.id} returning access_code`;
     if (!r[0]) throw new Bad("sortie introuvable", 404);
-    return res.status(200).json({ ok: true });
+    await sql`delete from event_code_fail where event_id = ${id}`;
+    return res.status(200).json({ code: r[0].access_code });
   }
   if (b.action === "delete") {
     const r = await sql`delete from events where id = ${id} and owner_id = ${user.id} returning id`;

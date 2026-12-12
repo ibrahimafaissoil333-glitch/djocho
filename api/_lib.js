@@ -105,6 +105,17 @@ export function jsonBody(req) {
   return b;
 }
 
+// Adresse IP du visiteur (fournie par Vercel), pour limiter les essais de code.
+export function clientIp(req) {
+  const h = (req.headers && (req.headers["x-forwarded-for"] || req.headers["x-real-ip"])) || "";
+  return String(h).split(",")[0].trim().slice(0, 64);
+}
+export function sameCode(a, b) {
+  const x = Buffer.from(String(a || "")), y = Buffer.from(String(b || ""));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+export const newCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+
 // Enveloppe commune : erreurs propres, pas de cache.
 export function route(getSql, fn) {
   return async function handler(req, res) {
@@ -114,7 +125,7 @@ export function route(getSql, fn) {
     try {
       return await fn(sql, req, res);
     } catch (e) {
-      if (e instanceof Bad) return res.status(e.status).json({ error: e.message });
+      if (e instanceof Bad) return res.status(e.status).json(e.needCode ? { error: e.message, need_code: true } : { error: e.message });
       console.error(e);
       return res.status(500).json({ error: "erreur serveur" });
     }
