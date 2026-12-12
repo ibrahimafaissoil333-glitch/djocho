@@ -338,8 +338,8 @@ const waUrl = (titre, s) => "https://wa.me/?text=" + encodeURIComponent(
   `${titre} — on s'organise sur DJOCHO ! Ajoute ce que tu apportes ici : ${eventUrl(s)} (demande-moi le code d'accès)`);
 const waCode = (titre, code) => "https://wa.me/?text=" + encodeURIComponent(`Code d'accès pour « ${titre} » sur DJOCHO : ${code}`);
 async function copy(text){
-  try{ await navigator.clipboard.writeText(text); toast("Lien copié", true); }
-  catch(e){ prompt("Copie ce lien :", text); }
+  try{ await navigator.clipboard.writeText(text); toast("Copié", true); }
+  catch(e){ prompt("Copie :", text); }
 }
 function fmtDate(v){
   const d=new Date(v); if(isNaN(d)) return v;
