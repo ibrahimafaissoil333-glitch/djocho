@@ -85,6 +85,8 @@ async function write(sql, ev, b, isOwner) {
       return sql`insert into event_participants (event_id, nom, accompagnants) values (${E}, ${nom}, ${acc})`;
     }
     case "deleteParticipant":
+      // Retirer quelqu'un de la sortie : réservé à l'organisateur.
+      if (!isOwner) throw new Bad("seul l'organisateur peut retirer quelqu'un", 403);
       return sql`delete from event_participants where id = ${uuid(b.id)} and event_id = ${E}`;
     // Cotisation : seul l'organisateur confirme qu'il a reçu l'argent.
     case "addPayment": {

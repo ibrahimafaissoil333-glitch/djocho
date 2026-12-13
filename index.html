@@ -781,7 +781,7 @@ function render(){
     participants.forEach(p=>{
       html += `<span class="chip"><span class="av">${esc(initials(p.nom))}</span>${esc(p.nom)}
         ${p.accompagnants?`<span class="plus">+${p.accompagnants}</span>`:""}
-        <button class="x" aria-label="Retirer ${esc(p.nom)}" onclick="delParticipant('${p.id}')">${ic('x')}</button></span>`;
+        ${ev.is_owner?`<button class="x" aria-label="Retirer ${esc(p.nom)}" onclick="delParticipant('${p.id}')">${ic('x')}</button>`:""}</span>`;
     });
     html += `<span class="chip add" onclick="addParticipant()"><span class="av">${ic('plus')}</span>Je viens</span></div>`;
   } else {
@@ -922,9 +922,36 @@ async function saveParticipant(){
   if(!me){ me=nom; lsSet('djocho_me',me); }
   if(await act('addParticipant',{nom, accompagnants},"Bienvenue "+nom)) closeSheet();
 }
-async function delParticipant(id){
-  const p=participants.find(x=>x.id===id);
-  if(confirm(`Retirer ${p?p.nom:'ce participant'} de la liste ?`)) await act('deleteParticipant',{id});
+/* Retirer quelqu'un (organisateur seulement). En changeant le code en même temps,
+   la personne retirée ne peut plus ouvrir la liste, même avec le lien. */
+function delParticipant(id){
+  const p=participants.find(x=>x.id===id); if(!p) return;
+  openSheet(`
+    <h3>${ic('x')} Retirer ${esc(p.nom)}</h3>
+    <p class="hint">${esc(p.nom)} disparaît de la liste des participants.</p>
+    <label class="check-line"><input type="checkbox" id="rm-code" checked> <span><b>Changer aussi le code d'accès</b> pour que ${esc(p.nom)} ne puisse plus ouvrir la liste. Tu enverras le nouveau code aux autres.</span></label>
+    <div class="sheet-btns">
+      <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
+      <button class="btn-primary" style="background:#c92a2a" onclick="confirmRemove('${p.id}')">Retirer</button>
+    </div>`);
+}
+async function confirmRemove(id){
+  const p=participants.find(x=>x.id===id); const nom=p?p.nom:"";
+  const newCode=$('rm-code').checked;
+  if(!await act('deleteParticipant',{id}, nom+" a été retiré")) return;
+  if(!newCode){ closeSheet(); return; }
+  try{
+    const r=await call("/api/events",{action:"newCode", id:ev.id});
+    await sync(true);
+    openSheet(`
+      <h3>${ic('check')} Nouveau code : ${esc(r.code)}</h3>
+      <p class="hint">L'ancien code ne marche plus. ${esc(nom)} ne peut plus ouvrir la liste.
+      Envoie le nouveau code aux personnes qui restent (pas dans un groupe où ${esc(nom)} se trouve).</p>
+      <div class="sheet-btns">
+        <button class="btn-ghost" onclick="closeSheet()">Plus tard</button>
+        <button class="btn-primary" style="background:#25d366" onclick="shareText(codeMsg(ev.titre, ev.access_code))">Envoyer le nouveau code</button>
+      </div>`);
+  }catch(e){ toast(e.message); }
 }
 async function editEvent(v){
   if(!Object.keys(TYPES).length) await loadTypes();
