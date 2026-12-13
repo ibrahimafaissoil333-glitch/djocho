@@ -2,12 +2,13 @@
 // Les invités n'ont pas besoin de compte, mais il leur faut le lien ET le code d'accès
 // à 6 chiffres que l'organisateur leur donne. L'organisateur connecté passe sans code.
 // Aucune requête ne peut lire ou modifier une autre sortie que celle du lien.
-import { route, defaultSql, Bad, text, uuid, slug, image, jsonBody, currentUser, clientIp, sameCode } from "./_lib.js";
+import { route, defaultSql, Bad, text, uuid, slug, image, jsonBody, currentUser, clientIp, sameCode, euros } from "./_lib.js";
+import { TYPES } from "./_types.js";
 
-const CATS = ["VIANDE ET GRILLADES", "DESSERT", "COTISATION", "ACCOMPAGNEMENT", "BOISSON", "MATÉRIEL"];
+const catsOf = (type) => (TYPES[type] || TYPES.autre).cats;
 
 async function findEvent(sql, s) {
-  const r = await sql`select id, owner_id, rev, access_code from events where slug = ${slug(s)}`;
+  const r = await sql`select id, owner_id, rev, access_code, type from events where slug = ${slug(s)}`;
   if (!r[0]) throw new Bad("cette sortie n'existe pas ou a été supprimée", 404);
   return r[0];
 }
@@ -31,26 +32,29 @@ async function checkAccess(sql, req, ev) {
 }
 
 async function snapshot(sql, ev, user) {
-  const [e, items, people] = await sql.transaction([
-    sql`select id, titre, date_event, lieu, infos, rev from events where id = ${ev.id}`,
+  const [e, items, people, payments] = await sql.transaction([
+    sql`select id, titre, date_event, lieu, infos, type, rdv, details, pay_label, pay_part::float8 as pay_part,
+               pay_link, pay_link_at, rev from events where id = ${ev.id}`,
     sql`select id, categorie, nom, quantite, montant::float8 as montant, valide, checked_by,
                photo is not null as has_photo, extract(epoch from updated_at)::bigint::text as photo_v
           from event_items where event_id = ${ev.id} order by created_at, id`,
     sql`select id, nom, accompagnants from event_participants where event_id = ${ev.id} order by created_at, id`,
+    sql`select id, nom, montant::float8 as montant from event_payments where event_id = ${ev.id} order by created_at, id`,
   ]);
   const event = e[0];
   const rev = Number(event.rev);
   delete event.rev;
   event.is_owner = !!user && user.id === ev.owner_id;
   if (event.is_owner) event.access_code = ev.access_code;   // le code n'est montré qu'à l'organisateur
-  return { rev, items, participants: people, event };
+  event.cats = catsOf(event.type);
+  return { rev, items, participants: people, payments, event };
 }
 
-async function write(sql, ev, b) {
+async function write(sql, ev, b, isOwner) {
   const E = ev.id;
   switch (b.action) {
     case "addItem": {
-      if (!CATS.includes(b.categorie)) throw new Bad("catégorie inconnue");
+      if (!catsOf(ev.type).includes(b.categorie)) throw new Bad("rubrique inconnue");
       const nom = text(b.nom, 120, "Nom", true);
       const n = await sql`select count(*)::int as n from event_items where event_id = ${E}`;
       if (n[0].n >= 500) throw new Bad("liste pleine (500 lignes max)");
@@ -82,6 +86,19 @@ async function write(sql, ev, b) {
     }
     case "deleteParticipant":
       return sql`delete from event_participants where id = ${uuid(b.id)} and event_id = ${E}`;
+    // Cotisation : seul l'organisateur confirme qu'il a reçu l'argent.
+    case "addPayment": {
+      if (!isOwner) throw new Bad("seul l'organisateur peut confirmer un paiement", 403);
+      const nom = text(b.nom, 40, "Prénom", true);
+      const montant = euros(b.montant, "Montant");
+      if (!(montant > 0)) throw new Bad("indique le montant reçu");
+      const n = await sql`select count(*)::int as n from event_payments where event_id = ${E}`;
+      if (n[0].n >= 500) throw new Bad("trop de paiements (500 max)");
+      return sql`insert into event_payments (event_id, nom, montant) values (${E}, ${nom}, ${montant})`;
+    }
+    case "deletePayment":
+      if (!isOwner) throw new Bad("seul l'organisateur peut modifier la cotisation", 403);
+      return sql`delete from event_payments where id = ${uuid(b.id)} and event_id = ${E}`;
     default:
       throw new Bad("action inconnue");
   }
@@ -105,8 +122,8 @@ export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
   if (req.method === "POST") {
     const b = jsonBody(req);
     const ev = await findEvent(sql, b.e);
-    await checkAccess(sql, req, ev);
-    const q = await write(sql, ev, b);
+    const user = await checkAccess(sql, req, ev);
+    const q = await write(sql, ev, b, !!user && user.id === ev.owner_id);
     await sql.transaction([q, sql`update events set rev = rev + 1 where id = ${ev.id}`]);
     return res.status(200).json({ ok: true });
   }

@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DJOCHO — la liste partagée du groupe</title>
-<meta name="description" content="Organise un pique-nique, un barbecue ou une randonnée : crée ta sortie, partage le lien sur WhatsApp, et chacun ajoute ce qu'il apporte.">
+<meta name="description" content="Organise un pique-nique, une randonnée, un ciné ou un anniversaire : crée ta sortie, donne le rendez-vous, partage le lien sur WhatsApp, et chacun dit ce qu'il apporte.">
 <meta name="theme-color" content="#0a7075">
 <link rel="icon" type="image/webp" href="/logo.webp">
 <link rel="apple-touch-icon" href="/logo.webp">
 <meta property="og:title" content="DJOCHO — la liste partagée du groupe">
-<meta property="og:description" content="Pique-nique, barbecue, randonnée : chacun ajoute ce qu'il apporte.">
+<meta property="og:description" content="Pique-nique, randonnée, cinéma… le rendez-vous et la liste du groupe.">
 <meta property="og:image" content="/logo.webp">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,7 +115,7 @@ input,textarea{font-family:inherit; font-size:16px}
 .cat{background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); margin-top:16px; overflow:hidden}
 .cat-head{color:#fff; padding:13px 16px; display:flex; align-items:center; gap:10px}
 .cat-head .ico{width:19px; height:19px}
-.cat-name{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; font-size:15.5px; letter-spacing:.3px; flex:1}
+.cat-name{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; font-size:15.5px; letter-spacing:.3px; flex:1; text-transform:uppercase}
 .cat-prog{font-size:12px; font-weight:700; background:rgba(255,255,255,.25); padding:3px 10px; border-radius:20px}
 
 .item{display:flex; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid var(--line)}
@@ -165,7 +165,7 @@ input,textarea{font-family:inherit; font-size:16px}
 .overlay{position:fixed; inset:0; background:rgba(16,49,47,.5); z-index:50; display:none;
   align-items:flex-end; justify-content:center}
 .overlay.on{display:flex}
-.sheet{background:var(--card); width:100%; max-width:640px; border-radius:22px 22px 0 0; padding:22px 20px 26px;
+.sheet{background:var(--card); width:100%; max-width:640px; border-radius:22px 22px 0 0; padding:22px 20px 26px; max-height:92vh; overflow-y:auto;
   animation:up .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(100%)}}
 .sheet h3{font-family:'Bricolage Grotesque',sans-serif; margin:0 0 4px; font-size:20px;
@@ -244,6 +244,46 @@ input,textarea{font-family:inherit; font-size:16px}
 .foot button{border:none; background:none; color:var(--brand-deep); font-weight:700; text-decoration:underline; cursor:pointer; font-size:12.5px}
 .owner-code{display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.18); padding:5px 10px; border-radius:20px;
   font-size:12.5px; font-weight:700}
+/* ---------- Types de sortie, rendez-vous, cotisation ---------- */
+.types{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:14px}
+.types button{border:2px solid var(--line); background:#fff; border-radius:12px; padding:10px 4px; font-weight:700; font-size:12.5px;
+  display:flex; flex-direction:column; align-items:center; gap:5px; color:var(--ink); min-height:64px}
+.types button .ico{width:22px; height:22px; color:var(--brand-deep)}
+.types button.on{border-color:var(--brand); background:#e7f7f8}
+.check-line{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; margin:4px 0 8px; line-height:1.35}
+.check-line input{width:20px; height:20px; flex:0 0 auto; margin:0}
+.type-badge{display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.2); padding:4px 10px; border-radius:20px;
+  font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; margin-bottom:8px}
+.type-badge .ico{width:14px; height:14px}
+.rdv{padding:0 16px 16px}
+.rdv-place{font-weight:700; font-size:16px; line-height:1.3}
+.rdv-sub{color:var(--muted); font-size:14px; margin-top:3px; line-height:1.35}
+.rdv-btns{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px}
+.rdv-btns a{height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:6px;
+  font-weight:700; font-size:14px; text-decoration:none}
+.rdv-btns .go{background:var(--ink); color:#fff}
+.rdv-btns .map{background:#f4efe4; color:var(--ink)}
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:8px; margin-top:12px}
+.tile{background:#fbfaf6; border:1px solid var(--line); border-radius:12px; padding:8px 10px}
+.tile span{display:block; font-size:11px; font-weight:800; letter-spacing:.05em; color:var(--muted); text-transform:uppercase}
+.tile b{display:block; font-size:14.5px; margin-top:2px; overflow-wrap:anywhere}
+.pay{padding:0 16px 16px}
+.pay-total{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+.pay-total b{font-family:'Bricolage Grotesque',sans-serif; font-size:30px}
+.pay-total span{color:var(--muted); font-size:13.5px; font-weight:600}
+.pay-go{margin-top:12px; height:48px; border-radius:13px; background:var(--coral); color:#fff; display:flex; align-items:center;
+  justify-content:center; gap:8px; font-weight:800; font-size:15px; text-decoration:none}
+.pay-note{font-size:12px; color:var(--muted); margin-top:6px; text-align:center; line-height:1.4}
+.pay-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); font-size:14px}
+.pay-row .nm{flex:1; min-width:0; font-weight:600}
+.pay-row .ok{background:#e7f5ea; color:#1f6b30; font-weight:800; font-size:12.5px; padding:4px 10px; border-radius:20px}
+.pay-row .wait{color:var(--muted); font-size:12.5px; font-weight:600}
+.pay-row button.paid{border:none; background:var(--ok); color:#fff; font-weight:800; font-size:12.5px; padding:8px 12px; border-radius:10px}
+.pay-list{margin-top:12px}
+.pay-owner{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.pay-owner button{border:none; background:#f4efe4; color:var(--ink); font-weight:700; font-size:13px; padding:9px 12px; border-radius:10px}
+.warn{background:#fff5ee; border:1px solid #f5c9a9; color:#6b2e08; border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.4; margin-bottom:12px}
+@media (max-width:700px){.top{position:relative}}
 </style>
 </head>
 <body>
@@ -274,6 +314,18 @@ input,textarea{font-family:inherit; font-size:16px}
 <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
 <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+<symbol id="i-basket" viewBox="0 0 24 24"><path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7z"/><path d="M8 10l4-6 4 6"/></symbol>
+<symbol id="i-mountain" viewBox="0 0 24 24"><path d="M3 20l6-11 4 6 3-4 5 9z"/><circle cx="17" cy="5" r="2"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 6l2 4M12 6l2 4M17 6l2 4"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0z"/><path d="M12 12v8M3 21h18"/></symbol>
+<symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v12"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
 </defs></svg>
 
 <div id="app"></div>
@@ -334,9 +386,50 @@ async function call(url, body, extra){
   return b;
 }
 const eventUrl = s => location.origin + "/e/" + s;
-const waUrl = (titre, s) => "https://wa.me/?text=" + encodeURIComponent(
-  `${titre} — on s'organise sur DJOCHO ! Ajoute ce que tu apportes ici : ${eventUrl(s)} (demande-moi le code d'accès)`);
-const waCode = (titre, code) => "https://wa.me/?text=" + encodeURIComponent(`Code d'accès pour « ${titre} » sur DJOCHO : ${code}`);
+/* Partage : sur téléphone, la feuille de partage du système s'ouvre (WhatsApp, puis on choisit
+   la personne ou le groupe) et le message part AVEC le lien. Sinon, WhatsApp avec le message déjà écrit. */
+const linkMsg = (titre, s) => `${titre} — on s'organise sur DJOCHO ! Ouvre la liste ici : ${eventUrl(s)}\nJe t'envoie le code d'accès à part.`;
+const codeMsg = (titre, code) => `Code d'accès pour « ${titre} » sur DJOCHO : ${code}`;
+async function shareText(text){
+  if(navigator.share){
+    try{ await navigator.share({text}); return; }
+    catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  const w = window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), "_blank", "noopener");
+  if(!w) location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
+}
+function shareLink(i){ const e=myEvents[i]; if(e) shareText(linkMsg(e.titre, e.slug)); }
+function shareCode(i){ const e=myEvents[i]; if(e) shareText(codeMsg(e.titre, e.access_code)); }
+
+/* Types de sortie (envoyés par le serveur) : icône de chaque type et de chaque rubrique. */
+let TYPES = {};
+const loadTypes = () => call("/api/types").then(r=>{ TYPES=r.types||{}; }).catch(()=>{});
+const TYPE_IC = {piquenique:"basket", barbecue:"flame", randonnee:"mountain", cinema:"film", restaurant:"utensils-crossed",
+  anniversaire:"cake-slice", plage:"sun", sport:"ball", autre:"sparkles"};
+const typeLabel = t => (TYPES[t] && TYPES[t].label) || "Sortie";
+function catStyle(k){
+  const K = String(k).toUpperCase();
+  const pick = (ic, c) => ({ic, color:c});
+  if(/VIANDE/.test(K)) return pick("flame","#e8590c");
+  if(/DESSERT|GÂTEAU/.test(K)) return pick("cake-slice","#d6336c");
+  if(/COTISATION/.test(K)) return pick("wallet","#f08c00");
+  if(/BOISSON|^EAU/.test(K)) return pick("cup-soda","#7048e8");
+  if(/MATÉRIEL|ÉQUIPEMENT/.test(K)) return pick("package","#495057");
+  if(/FRUIT|ACCOMPAGNEMENT/.test(K)) return pick("utensils","#2b8a3e");
+  if(/SALÉ|MANGER|EN-CAS|GRIGNOTAGE/.test(K)) return pick("utensils","#c2500b");
+  if(/TRANSPORT/.test(K)) return pick("car","#1971c2");
+  if(/BILLET|RÉSERVATION/.test(K)) return pick("ticket","#5f3dc4");
+  if(/SÉCURITÉ/.test(K)) return pick("shield","#c92a2a");
+  if(/CADEAU/.test(K)) return pick("gift","#d6336c");
+  if(/MUSIQUE/.test(K)) return pick("music","#5f3dc4");
+  if(/JEUX|ÉQUIPES/.test(K)) return pick("ball","#0b7285");
+  if(/DÉCO/.test(K)) return pick("sparkles","#e64980");
+  if(/APRÈS/.test(K)) return pick("utensils-crossed","#a61e4d");
+  return pick("package","#0a7075");
+}
+const mapsDir = q => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q);
+const mapsSearch = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+function fmtShort(v){ const d=new Date(v); return isNaN(d)?"":d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}); }
 async function copy(text){
   try{ await navigator.clipboard.writeText(text); toast("Copié", true); }
   catch(e){ prompt("Copie :", text); }
@@ -357,7 +450,7 @@ function renderHome(msg){
   <div class="home-top">
     <img class="home-logo" src="/logo.webp" alt="Logo DJOCHO" width="96" height="96">
     <h1 class="wordmark">DJOCHO</h1>
-    <p>Pique-nique, barbecue, randonnée… Crée ta sortie, partage le lien sur WhatsApp, et chacun ajoute ce qu'il apporte.</p>
+    <p>Pique-nique, randonnée, cinéma, anniversaire… Crée ta sortie, donne le rendez-vous, partage le lien sur WhatsApp, et chacun dit ce qu'il apporte.</p>
   </div>
   <div class="wrap">
     <div class="card">
@@ -377,7 +470,7 @@ function renderHome(msg){
     <div class="card">
       <h2>Comment ça marche</h2>
       <div class="steps3">
-        <div><b class="n">1</b><span><b>Crée ton compte</b> et ta sortie (titre, date, lieu).</span></div>
+        <div><b class="n">1</b><span><b>Crée ton compte</b> et ta sortie : choisis le type (pique-nique, randonnée, cinéma…), le lieu et le point de rendez-vous. Djocho propose la liste qui va avec.</span></div>
         <div><b class="n">2</b><span><b>Partage le lien et le code d'accès</b> à ta famille ou tes potes (par exemple sur WhatsApp).</span></div>
         <div><b class="n">3</b><span><b>Chacun ajoute ce qu'il apporte</b>, sans créer de compte. Sans le code, personne ne peut ouvrir votre liste, même avec le lien.</span></div>
       </div>
@@ -420,14 +513,15 @@ function renderDashboard(){
   <div class="wrap">
     <button class="btn-full" style="margin-top:16px" onclick="newEvent()">${ic('plus')} Nouvelle sortie</button>`;
   if(!myEvents.length){
-    html += `<div class="card empty-big">Tu n'as pas encore de sortie.<br>Crée ta première : pique-nique, barbecue, randonnée…</div>`;
+    html += `<div class="card empty-big">Tu n'as pas encore de sortie.<br>Crée ta première : pique-nique, randonnée, cinéma…</div>`;
   }
-  myEvents.forEach(e=>{
+  myEvents.forEach((e,i)=>{
     const meta=[];
     if(e.date_event) meta.push(`${ic('calendar','sm')} ${esc(fmtDate(e.date_event))}`);
     if(e.lieu) meta.push(`${ic('pin','sm')} ${esc(e.lieu)}`);
     meta.push(`${ic('users','sm')} ${e.nb_pers} pers. · ${e.nb_items} élément${e.nb_items>1?'s':''}`);
     html += `<div class="ev-card">
+      <div style="font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--brand-deep);text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:4px">${ic(TYPE_IC[e.type]||'sparkles','sm')} ${esc(typeLabel(e.type))}</div>
       <h3>${esc(e.titre)}</h3>
       <div class="ev-meta">${meta.map(x=>`<span>${x}</span>`).join("")}</div>
       <div class="ev-link">${esc(eventUrl(e.slug))}</div>
@@ -436,8 +530,8 @@ function renderDashboard(){
         <button onclick="regenCode('${e.id}')">Nouveau code</button></div>
       <div class="ev-actions">
         <a class="b-open" href="/e/${esc(e.slug)}">Ouvrir la liste</a>
-        <a class="b-wa" href="${esc(waUrl(e.titre,e.slug))}" target="_blank" rel="noopener">${ic('share','sm')} Envoyer le lien</a>
-        <a class="b-wa" style="background:#128c7e" href="${esc(waCode(e.titre,e.access_code))}" target="_blank" rel="noopener">${ic('share','sm')} Envoyer le code</a>
+        <button class="b-wa" onclick="shareLink(${i})">${ic('share','sm')} Envoyer le lien</button>
+        <button class="b-wa" style="background:#128c7e" onclick="shareCode(${i})">${ic('share','sm')} Envoyer le code</button>
         <button class="b-copy" onclick="copy('${esc(eventUrl(e.slug))}')">${ic('copy','sm')} Copier le lien</button>
         <button class="b-del" onclick="deleteEvent('${e.id}')">${ic('trash','sm')} Supprimer</button>
       </div>
@@ -446,23 +540,48 @@ function renderDashboard(){
   html += `<div class="foot"><button onclick="cookieBanner(true)">Gérer les cookies</button></div></div>`;
   $('app').innerHTML=html;
 }
-function newEvent(){
+/* Formulaire commun (création et modification) : type, titre, date, lieu, point de rendez-vous, infos du type. */
+let formType = "piquenique";
+function formVals(){
+  const v = {titre:"", date_event:"", lieu:"", rdv:"", infos:"", details:{}};
+  const g = id => { const el=$(id); return el ? el.value : null; };
+  if(g('f-t')!==null){ v.titre=g('f-t'); v.date_event=g('f-d'); v.lieu=g('f-l'); v.rdv=g('f-r'); v.infos=g('f-i')||""; }
+  document.querySelectorAll('[data-det]').forEach(el=>{ v.details[el.dataset.det]=el.value; });
+  return v;
+}
+function eventForm(v, mode){
+  const t = TYPES[formType] || {lieu:"Lieu", lieuPh:"", rdvPh:"", details:[]};
+  const types = Object.keys(TYPES).map(k=>`<button type="button" class="${k===formType?'on':''}" aria-pressed="${k===formType}"
+      onclick="pickType('${k}','${mode}')">${ic(TYPE_IC[k]||'sparkles')}${esc(TYPES[k].label)}</button>`).join("");
+  return `
+    <div class="field"><label>Type de sortie</label></div><div class="types">${types}</div>
+    <div class="field"><label for="f-t">Titre</label><input id="f-t" maxlength="80" value="${esc(v.titre)}" placeholder="ex : ${esc(t.label||'Sortie')} entre potes"></div>
+    <div class="field"><label for="f-d">Date & heure du rendez-vous</label><input id="f-d" type="datetime-local" value="${esc(toLocalInput(v.date_event))}"></div>
+    <div class="field"><label for="f-l">${esc(t.lieu)}</label><input id="f-l" maxlength="120" value="${esc(v.lieu)}" placeholder="${esc(t.lieuPh)}"></div>
+    <div class="field"><label for="f-r">Point de rencontre exact</label><input id="f-r" maxlength="160" value="${esc(v.rdv)}" placeholder="${esc(t.rdvPh)}"></div>
+    ${t.details.map(f=>`<div class="field"><label for="f-x-${f.k}">${esc(f.label)}</label><input id="f-x-${f.k}" data-det="${f.k}" maxlength="60" value="${esc((v.details||{})[f.k]||'')}" placeholder="${esc(f.ph)}"></div>`).join("")}
+    ${mode==='edit'?`<div class="field"><label for="f-i">Un mot pour le groupe</label><textarea id="f-i" maxlength="500" placeholder="ex : on démarre à midi">${esc(v.infos||'')}</textarea></div>`:""}`;
+}
+function pickType(k, mode){ const v=formVals(); formType=k; (mode==='edit'?editEvent:newEvent)(v); }
+async function newEvent(v){
+  if(!Object.keys(TYPES).length) await loadTypes();
+  if(!v) formType = "piquenique";
   openSheet(`
     <h3>${ic('calendar')} Nouvelle sortie</h3>
-    <p class="hint">Tu pourras tout modifier plus tard.</p>
-    <div class="field"><label for="n-t">Titre</label><input id="n-t" maxlength="80" placeholder="ex : Barbecue au parc" required></div>
-    <div class="field"><label for="n-d">Date & heure</label><input id="n-d" type="datetime-local"></div>
-    <div class="field"><label for="n-l">Lieu</label><input id="n-l" maxlength="120" placeholder="ex : Parc de la Villette"></div>
+    <p class="hint">Choisis le type : Djocho prépare la liste qui va avec. Tu pourras tout modifier plus tard.</p>
+    ${eventForm(v||{}, 'new')}
+    <label class="check-line"><input type="checkbox" id="f-s" checked> <span><b>Ajouter la liste proposée</b> pour ce type (boissons, matériel…). Tu pourras enlever ou ajouter des choses.</span></label>
     <div class="sheet-btns">
       <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
       <button class="btn-primary" onclick="creerSortie()">Créer</button>
-    </div>`);
+    </div>`, !!v);
 }
 async function creerSortie(){
-  const titre=$('n-t').value.trim();
+  const v=formVals(); const titre=v.titre.trim();
   if(!titre){ toast("Donne un titre à ta sortie"); return; }
   try{
-    const r=await call("/api/events",{action:"create", titre, date_event:$('n-d').value, lieu:$('n-l').value});
+    const r=await call("/api/events",{action:"create", titre, type:formType, date_event:v.date_event, lieu:v.lieu, rdv:v.rdv,
+      details:v.details, suggest:$('f-s').checked});
     closeSheet(); toast("Sortie créée", true);
     lsSet('djocho_code_'+r.slug, r.code);
     location.href="/e/"+r.slug;
@@ -487,17 +606,10 @@ async function logout(){
 /* ============================================================
    PAGE D'UNE SORTIE (/e/XXXXXXXXXX) — ouverte à toute personne qui a le lien
 ============================================================ */
-const CATS = [
-  {key:"VIANDE ET GRILLADES", ic:"flame",      css:"--c-viande"},
-  {key:"DESSERT",             ic:"cake-slice", css:"--c-dessert"},
-  {key:"COTISATION",          ic:"wallet",     css:"--c-cotisation"},
-  {key:"ACCOMPAGNEMENT",      ic:"utensils",   css:"--c-accomp"},
-  {key:"BOISSON",             ic:"cup-soda",   css:"--c-boisson"},
-  {key:"MATÉRIEL",            ic:"package",    css:"--c-materiel"},
-];
+let CATS = [];   // rubriques affichées (celles du type, plus d'anciennes encore utilisées)
 const API = "/api/djocho";
 let ready=false, rev=-1, online=false, busy=false, gone=false;
-let items=[], participants=[], ev={titre:"DJOCHO",date_event:"",lieu:"",infos:"",is_owner:false};
+let items=[], participants=[], payments=[], ev={titre:"DJOCHO",date_event:"",lieu:"",infos:"",is_owner:false,cats:[]};
 let accessCode = SLUG ? lsGet('djocho_code_'+SLUG) : "";
 const codeHdr = () => accessCode ? {"x-code-acces": accessCode} : {};
 let gated=false, pollTimer=null;
@@ -527,7 +639,7 @@ async function sync(force){
   try{
     const b = await call(`${API}?e=${SLUG}&rev=${force?-1:rev}`, null, codeHdr());
     if(b.changed !== false){
-      items=b.items; participants=b.participants; ev=b.event; rev=b.rev;
+      items=b.items; participants=b.participants; payments=b.payments||[]; ev=b.event; rev=b.rev;
       document.title = ev.titre + " — DJOCHO";
       ready=true; render(); loadMedia();
     }
@@ -616,18 +728,18 @@ function render(){
   const logo = `<img class="brand-logo" src="/logo.webp" alt="Logo DJOCHO" width="52" height="52">`;
   const evLine = [];
   if(ev.date_event) evLine.push(`<span>${ic('calendar')} ${esc(fmtDate(ev.date_event))}</span>`);
-  if(ev.lieu)       evLine.push(`<span>${ic('pin')} ${esc(ev.lieu)}</span>`);
   if(ev.infos)      evLine.push(`<span>${ic('message')} ${esc(ev.infos)}</span>`);
 
   let html = `
   <div class="top"><div class="top-inner">
     <div class="top-nav">
       ${ev.is_owner?`<a class="linkbtn" style="text-decoration:none" href="/">${ic('back','sm')} Mes sorties</a>`:`<span></span>`}
-      <a class="linkbtn" style="text-decoration:none;background:#25d366" href="${esc(waUrl(ev.titre,SLUG))}" target="_blank" rel="noopener">${ic('share','sm')} Partager</a>
+      <button class="linkbtn" style="background:#25d366" onclick="shareText(linkMsg(ev.titre,SLUG))">${ic('share','sm')} Partager le lien</button>
     </div>
     <div class="brand-row">
       <div class="logo-box">${logo}</div>
       <div>
+        <div class="type-badge">${ic(TYPE_IC[ev.type]||'sparkles')} ${esc(typeLabel(ev.type))}</div>
         <h1 class="wordmark">${esc(ev.titre||"DJOCHO")}</h1>
         <div class="tagline">La liste partagée du groupe — tout le monde voit les changements</div>
       </div>
@@ -654,12 +766,13 @@ function render(){
       <button class="help-x" aria-label="Fermer" onclick="dismissHelp()">${ic('x')}</button>
       <div class="help-title">Comment ça marche</div>
       <div class="help-steps">
-        <div class="hstep"><div class="badge">${ic('plus')}</div><div><b>Ajoute ce que tu apportes</b> dans la bonne catégorie (viande, boisson, matériel…).</div></div>
-        <div class="hstep"><div class="badge">${ic('check')}</div><div><b>Coche quand c'est réglé.</b> <span>Ton prénom s'affiche pour que le groupe sache qui s'en occupe.</span></div></div>
+        <div class="hstep"><div class="badge">${ic('plus')}</div><div><b>Ajoute ce que tu apportes</b> dans la bonne rubrique (boissons, matériel…).</div></div>
+        <div class="hstep"><div class="badge">${ic('check')}</div><div><b>Coche ce que tu prends en charge.</b> <span>Ton prénom s'affiche pour que le groupe sache qui s'en occupe.</span></div></div>
         <div class="hstep"><div class="badge">${ic('users')}</div><div><b>Liste privée.</b> <span>Il faut le lien et le code d'accès pour l'ouvrir : ne les publie pas en dehors du groupe.</span></div></div>
       </div></div>`;
   }
 
+  html += rdvPanel() + payPanel();
   html += `<div class="panel">
     <div class="panel-head">${ic('users')}<h2>Participants</h2>
       <span class="headcount">${headcount()} pers.</span></div>`;
@@ -677,12 +790,16 @@ function render(){
   }
   html += `</div>`;
 
-  CATS.forEach((cat,ci)=>{
+  const own = ev.cats||[];
+  CATS = own.concat([...new Set(items.map(i=>i.categorie))].filter(k=>!own.includes(k)));
+  CATS.forEach((key,ci)=>{
+    const cat = Object.assign({key}, catStyle(key));
+    const canAdd = own.includes(key);
     const list = items.filter(i=>i.categorie===cat.key);
     const done = list.filter(i=>i.valide).length;
     const isCotis = cat.key==="COTISATION";
     html += `<div class="cat">
-      <div class="cat-head" style="background:var(${cat.css})">
+      <div class="cat-head" style="background:${cat.color}">
         ${ic(cat.ic)}<span class="cat-name">${esc(cat.key)}</span>
         <span class="cat-prog">${done}/${list.length}</span>
       </div>`;
@@ -716,11 +833,12 @@ function render(){
           <div class="item-sub"><span class="money">${ic('coins')} ${money(paid)} € versés / ${money(tot)} € prévus</span></div></div></div>`;
       }
     }
-    html += `<div class="add-row">
+    if(canAdd) html += `<div class="add-row">
       <input id="in-${ci}" maxlength="120" placeholder="Ajouter dans ${esc(cat.key.toLowerCase())}…"
         onkeydown="if(event.key==='Enter')quickAdd(${ci})">
       <button class="add-btn" aria-label="Ajouter" onclick="quickAdd(${ci})">${ic('plus')}</button>
-    </div></div>`;
+    </div>`;
+    html += `</div>`;
   });
   html += `</div>`;
 
@@ -734,7 +852,7 @@ function render(){
 function dismissHelp(){ helpSeen=true; lsSet('djocho_help_seen','1'); render(); }
 
 async function quickAdd(ci){
-  const cat=CATS[ci].key, el=$('in-'+ci); const val=el.value.trim();
+  const cat=CATS[ci], el=$('in-'+ci); const val=el.value.trim();
   if(!val) return;
   el.value='';
   if(!await act('addItem',{categorie:cat, nom:val},"Ajouté")) el.value=val;
@@ -808,21 +926,124 @@ async function delParticipant(id){
   const p=participants.find(x=>x.id===id);
   if(confirm(`Retirer ${p?p.nom:'ce participant'} de la liste ?`)) await act('deleteParticipant',{id});
 }
-function editEvent(){
+async function editEvent(v){
+  if(!Object.keys(TYPES).length) await loadTypes();
+  if(!v){ formType = TYPES[ev.type] ? ev.type : "autre"; }
   openSheet(`
-    <h3>${ic('calendar')} Infos de l'événement</h3>
-    <div class="field"><label for="ev-t">Titre</label><input id="ev-t" maxlength="80" value="${esc(ev.titre||'')}" placeholder="ex : Barbecue de Awa"></div>
-    <div class="field"><label for="ev-d">Date & heure</label><input id="ev-d" type="datetime-local" value="${esc(toLocalInput(ev.date_event))}"></div>
-    <div class="field"><label for="ev-l">Lieu</label><input id="ev-l" maxlength="120" value="${esc(ev.lieu||'')}" placeholder="ex : Parc de la Villette"></div>
-    <div class="field"><label for="ev-i">Un mot pour le groupe</label><textarea id="ev-i" maxlength="500" placeholder="ex : on démarre à midi, ramenez vos enceintes">${esc(ev.infos||'')}</textarea></div>
+    <h3>${ic('calendar')} Infos de la sortie</h3>
+    ${eventForm(v||ev, 'edit')}
     <div class="sheet-btns">
       <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
       <button class="btn-primary" onclick="saveEvent()">Enregistrer</button>
-    </div>`);
+    </div>`, !!v);
 }
 async function saveEvent(){
-  const patch={ titre:$('ev-t').value.trim()||"DJOCHO", date_event:$('ev-d').value||"", lieu:$('ev-l').value.trim(), infos:$('ev-i').value.trim() };
+  const v=formVals();
+  const patch={ titre:v.titre.trim()||"DJOCHO", type:formType, date_event:v.date_event||"", lieu:v.lieu.trim(), rdv:v.rdv.trim(),
+    details:v.details, infos:(v.infos||"").trim() };
   if(await ownerAct('update',patch,"Infos mises à jour")) closeSheet();
+}
+
+/* ---------- Rendez-vous ---------- */
+function rdvPanel(){
+  const t = TYPES[ev.type] || {details:[]};
+  const det = ev.details || {};
+  const tiles = [];
+  if(ev.date_event) tiles.push(["Heure", new Date(ev.date_event).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})]);
+  (t.details||[]).forEach(f=>{ if(det[f.k]) tiles.push([f.label, det[f.k]]); });
+  if(!ev.lieu && !ev.rdv && !tiles.length){
+    return ev.is_owner ? `<div class="panel"><div class="panel-head">${ic('pin')}<h2>Rendez-vous</h2></div>
+      <div class="empty-note">Indique le lieu et le point de rencontre pour que tout le monde sache où aller.
+      <div style="margin-top:10px"><button class="btn-ghost" style="border:none;padding:10px 14px;border-radius:10px;font-weight:700" onclick="editEvent()">Ajouter le rendez-vous</button></div></div></div>` : "";
+  }
+  return `<div class="panel"><div class="panel-head">${ic('pin')}<h2>Rendez-vous</h2></div><div class="rdv">
+    ${ev.lieu?`<div class="rdv-place">${esc(ev.lieu)}</div>`:""}
+    ${ev.rdv?`<div class="rdv-sub">On se retrouve : <b style="color:var(--ink)">${esc(ev.rdv)}</b></div>`:""}
+    ${tiles.length?`<div class="tiles">${tiles.map(([k,x])=>`<div class="tile"><span>${esc(k)}</span><b>${esc(x)}</b></div>`).join("")}</div>`:""}
+    ${ev.lieu?`<div class="rdv-btns">
+      <a class="go" href="${esc(mapsDir(ev.lieu))}" target="_blank" rel="noopener noreferrer">${ic('nav','sm')} Itinéraire</a>
+      <a class="map" href="${esc(mapsSearch(ev.lieu))}" target="_blank" rel="noopener noreferrer">${ic('pin','sm')} Voir sur la carte</a></div>`:""}
+  </div></div>`;
+}
+
+/* ---------- Cotisation : un lien pour payer, l'organisateur confirme qui a payé ---------- */
+function payPanel(){
+  const on = ev.pay_label || ev.pay_link || Number(ev.pay_part) || payments.length;
+  if(!on){
+    return ev.is_owner ? `<div class="panel"><div class="panel-head">${ic('wallet')}<h2>Cotisation</h2></div>
+      <div class="empty-note">Besoin que chacun participe (billets, courses, cadeau…) ? Ajoute un lien de paiement.
+      <div style="margin-top:10px"><button class="btn-ghost" style="border:none;padding:10px 14px;border-radius:10px;font-weight:700" onclick="editPay()">Ajouter une cotisation</button></div></div></div>` : "";
+  }
+  const total = payments.reduce((s,p)=>s+(Number(p.montant)||0),0);
+  const part = Number(ev.pay_part)||0;
+  let host = ""; try{ host = ev.pay_link ? new URL(ev.pay_link).hostname.replace(/^www\./,"") : ""; }catch(e){}
+  const paidNames = new Set(payments.map(p=>p.nom.trim().toLowerCase()));
+  const waiting = participants.filter(p=>!paidNames.has(p.nom.trim().toLowerCase()));
+  let h = `<div class="panel"><div class="panel-head">${ic('wallet')}<h2>Cotisation${ev.pay_label?` · ${esc(ev.pay_label)}`:""}</h2></div><div class="pay">
+    <div class="pay-total"><b>${money(total)} €</b><span>reçus · ${payments.length} paiement${payments.length>1?'s':''}${part?` · ${money(part)} € par personne`:""}</span></div>`;
+  if(ev.pay_link){
+    h += `<a class="pay-go" href="${esc(ev.pay_link)}" target="_blank" rel="noopener noreferrer">${ic('link','sm')} Payer${part?` ${money(part)} €`:""}</a>
+      <div class="pay-note">Le paiement se fait sur <b>${esc(host)}</b>, pas sur Djocho.${ev.pay_link_at?` Lien ajouté par l'organisateur le ${esc(fmtShort(ev.pay_link_at))}.`:""}<br>
+      Ensuite, l'organisateur confirme ton paiement ici.</div>`;
+  }
+  h += `<div class="pay-list">`;
+  payments.forEach(p=>{
+    h += `<div class="pay-row"><span class="nm">${esc(p.nom)}</span><span class="ok">A payé ${money(p.montant)} €</span>
+      ${ev.is_owner?`<button class="ib del" aria-label="Annuler le paiement de ${esc(p.nom)}" onclick="delPayment('${p.id}')">${ic('trash')}</button>`:""}</div>`;
+  });
+  if(ev.is_owner){
+    waiting.forEach(p=>{
+      h += `<div class="pay-row"><span class="nm">${esc(p.nom)}</span><span class="wait">pas encore</span>
+        <button class="paid" onclick="markPaid('${p.id}')">${ic('check','sm')} A payé</button></div>`;
+    });
+  } else if(waiting.length){
+    h += `<div class="pay-row"><span class="wait">Pas encore payé : ${waiting.map(p=>esc(p.nom)).join(", ")}</span></div>`;
+  }
+  h += `</div>`;
+  if(ev.is_owner){
+    h += `<div class="pay-owner"><button onclick="markPaid()">${ic('plus','sm')} Ajouter un paiement</button>
+      <button onclick="editPay()">${ic('pencil','sm')} Régler la cotisation</button></div>`;
+  }
+  return h + `</div></div>`;
+}
+function editPay(){
+  openSheet(`
+    <h3>${ic('wallet')} Cotisation</h3>
+    <p class="hint">Chacun paie avec ton lien, puis tu confirmes ici qui a payé. Djocho ne touche jamais à l'argent.</p>
+    <div class="warn">Mets seulement un <b>lien de paiement</b> (Lydia, PayPal, Wero, Revolut…). Jamais ton numéro de carte, ses codes ou tes mots de passe.</div>
+    <div class="field"><label for="c-l">Pour quoi ?</label><input id="c-l" maxlength="80" value="${esc(ev.pay_label||'')}" placeholder="ex : billets de cinéma"></div>
+    <div class="field"><label for="c-p">Montant par personne (€, optionnel)</label><input id="c-p" type="number" min="0" step="0.01" inputmode="decimal" value="${Number(ev.pay_part)||''}" placeholder="ex : 12"></div>
+    <div class="field"><label for="c-u">Lien de paiement</label><input id="c-u" type="url" maxlength="300" value="${esc(ev.pay_link||'')}" placeholder="https://…"></div>
+    <div class="sheet-btns">
+      <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
+      <button class="btn-primary" onclick="savePay()">Enregistrer</button>
+    </div>`);
+}
+async function savePay(){
+  const patch={ pay_label:$('c-l').value.trim(), pay_part:$('c-p').value, pay_link:$('c-u').value.trim() };
+  if(await ownerAct('setPay',patch,"Cotisation enregistrée")) closeSheet();
+}
+function markPaid(pid){
+  const p = participants.find(x=>x.id===pid);
+  openSheet(`
+    <h3>${ic('check')} Paiement reçu</h3>
+    <p class="hint">Confirme seulement quand tu as bien vu l'argent arriver.</p>
+    <div class="field"><label for="m-n">Qui a payé ?</label><input id="m-n" maxlength="40" value="${esc(p?p.nom:'')}" placeholder="ex : Ali"></div>
+    <div class="field"><label for="m-a">Montant reçu (€)</label><input id="m-a" type="number" min="0" step="0.01" inputmode="decimal" value="${Number(ev.pay_part)||''}" placeholder="ex : 12"></div>
+    <div class="sheet-btns">
+      <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
+      <button class="btn-primary" onclick="savePaid()">Oui, a payé</button>
+    </div>`);
+}
+async function savePaid(){
+  const nom=$('m-n').value.trim(), montant=$('m-a').value;
+  if(!nom){ toast("Écris le prénom"); return; }
+  if(!(Number(String(montant).replace(',','.'))>0)){ toast("Écris le montant reçu"); return; }
+  if(await act('addPayment',{nom, montant},"Paiement de "+nom+" confirmé")) closeSheet();
+}
+async function delPayment(id){
+  const p=payments.find(x=>x.id===id);
+  if(confirm(`Annuler le paiement de ${p?p.nom:''} ?`)) await act('deletePayment',{id},"Paiement annulé");
 }
 function toLocalInput(v){
   if(!v) return ""; const d=new Date(v); if(isNaN(d)) return "";
@@ -849,8 +1070,10 @@ function saveIdentity(){
 /* ============================================================
    Interface commune
 ============================================================ */
-function openSheet(html){ $('sheet').innerHTML=html; $('overlay').classList.add('on');
-  const f=document.querySelector('#sheet input'); if(f) setTimeout(()=>f.focus(),50); }
+function openSheet(html, keepScroll){ const sc=$('sheet').scrollTop; $('sheet').innerHTML=html; $('overlay').classList.add('on');
+  if(keepScroll){ $('sheet').scrollTop=sc; return; }
+  $('sheet').scrollTop=0;
+  const f=document.querySelector('#sheet input:not([type=checkbox])'); if(f && !document.querySelector('#sheet .types')) setTimeout(()=>f.focus(),50); }
 function closeSheet(){ $('overlay').classList.remove('on'); }
 $('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeSheet(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
@@ -879,12 +1102,12 @@ function setStatus(ok, err){
 ============================================================ */
 cookieBanner(false);
 if(SLUG){
-  sync(true).then(()=>{ if(!gated && !gone && !me) askIdentity(true); });
+  loadTypes().then(()=>sync(true)).then(()=>{ if(!gated && !gone && !me) askIdentity(true); });
   setInterval(()=>{ if(document.visibilityState==="visible") sync(false); }, POLL_MS);
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") sync(false); });
 } else {
   $('status').style.display='none';
-  call("/api/auth").then(r=>{ if(r.user) loadDashboard(); else renderHome(); }).catch(()=>renderHome());
+  loadTypes().then(()=>call("/api/auth")).then(r=>{ if(r.user) loadDashboard(); else renderHome(); }).catch(()=>renderHome());
 }
 </script>
 </body>

@@ -29,6 +29,13 @@ create table events (
   date_event text not null default '' check (length(date_event) <= 40),
   lieu text not null default '' check (length(lieu) <= 120),
   infos text not null default '' check (length(infos) <= 500),
+  type text not null default 'barbecue' check (type ~ '^[a-z]{2,20}$'),   -- pique-nique, randonnée, cinéma…
+  rdv text not null default '' check (length(rdv) <= 160),              -- point de rencontre exact
+  details jsonb not null default '{}'::jsonb check (length(details::text) <= 1000), -- distance, film…
+  pay_label text not null default '' check (length(pay_label) <= 80),   -- cotisation : pour quoi
+  pay_part numeric(10,2) not null default 0 check (pay_part >= 0 and pay_part <= 100000),
+  pay_link text not null default '' check (pay_link = '' or (pay_link ~ '^https://' and length(pay_link) <= 300)),
+  pay_link_at timestamptz,                  -- quand le lien a été ajouté ou changé (affiché aux invités)
   logo text check (logo is null or length(logo) <= 200000),
   rev bigint not null default 0,            -- augmente à chaque modification (synchronisation)
   created_at timestamptz not null default now(),
@@ -39,7 +46,7 @@ create index on events (owner_id);
 create table event_items (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references events(id) on delete cascade,
-  categorie text not null check (categorie in ('VIANDE ET GRILLADES','DESSERT','COTISATION','ACCOMPAGNEMENT','BOISSON','MATÉRIEL')),
+  categorie text not null check (length(categorie) between 1 and 40),  -- rubrique (dépend du type de sortie)
   nom text not null check (length(nom) between 1 and 120),
   quantite text not null default '' check (length(quantite) <= 60),
   montant numeric(10,2) not null default 0 check (montant >= 0 and montant <= 100000),
@@ -67,3 +74,13 @@ create table event_code_fail (
   at timestamptz not null default now()
 );
 create index on event_code_fail (event_id, at);
+
+-- cotisation : paiements confirmés par l'organisateur (Djocho ne touche jamais à l'argent)
+create table event_payments (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references events(id) on delete cascade,
+  nom text not null check (length(nom) between 1 and 40),
+  montant numeric(10,2) not null check (montant > 0 and montant <= 100000),
+  created_at timestamptz not null default now()
+);
+create index on event_payments (event_id, created_at);

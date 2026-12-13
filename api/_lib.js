@@ -131,3 +131,27 @@ export function route(getSql, fn) {
     }
   };
 }
+
+// Infos du rendez-vous propres au type (distance, film…) : seulement les champs prévus.
+export function details(type, v) {
+  const out = {};
+  const src = v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  for (const f of type.details) out[f.k] = text(src[f.k], 60, f.label);
+  return out;
+}
+
+// Lien de paiement de la cotisation : https uniquement, jamais autre chose (pas de javascript:, etc.).
+export function payLink(v) {
+  const s = text(v, 300, "Lien de paiement");
+  if (!s) return "";
+  let u;
+  try { u = new URL(s); } catch { throw new Bad("lien de paiement invalide (il doit commencer par https://)"); }
+  if (u.protocol !== "https:" || !u.hostname.includes(".") || u.username || u.password)
+    throw new Bad("lien de paiement invalide (il doit commencer par https://)");
+  return u.href;
+}
+export function euros(v, name) {
+  const n = Math.round((Number(String(v ?? "").replace(",", ".")) || 0) * 100) / 100;
+  if (!(n >= 0 && n <= 100000)) throw new Bad(`${name} invalide`);
+  return n;
+}
