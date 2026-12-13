@@ -2,7 +2,7 @@
 // Les invités n'ont pas besoin de compte, mais il leur faut le lien ET le code d'accès
 // à 6 chiffres que l'organisateur leur donne. L'organisateur connecté passe sans code.
 // Aucune requête ne peut lire ou modifier une autre sortie que celle du lien.
-import { route, defaultSql, Bad, text, uuid, slug, image, jsonBody, currentUser, clientIp, sameCode, euros } from "./_lib.js";
+import { route, defaultSql, Bad, text, uuid, slug, image, jsonBody, currentUser, clientIp, sameCode, euros, payLink } from "./_lib.js";
 import { TYPES } from "./_types.js";
 
 const catsOf = (type) => (TYPES[type] || TYPES.autre).cats;
@@ -35,7 +35,7 @@ async function snapshot(sql, ev, user) {
   const [e, items, people, payments] = await sql.transaction([
     sql`select id, titre, date_event, lieu, infos, type, rdv, details, pay_label, pay_part::float8 as pay_part,
                pay_link, pay_link_at, rev from events where id = ${ev.id}`,
-    sql`select id, categorie, nom, quantite, montant::float8 as montant, valide, checked_by,
+    sql`select id, categorie, nom, quantite, montant::float8 as montant, valide, checked_by, lien,
                photo is not null as has_photo, extract(epoch from updated_at)::bigint::text as photo_v
           from event_items where event_id = ${ev.id} order by created_at, id`,
     sql`select id, nom, accompagnants from event_participants where event_id = ${ev.id} order by created_at, id`,
@@ -68,8 +68,10 @@ async function write(sql, ev, b, isOwner) {
     case "updateItem": {
       const montant = Math.round((Number(b.montant) || 0) * 100) / 100;
       if (montant < 0 || montant > 100000) throw new Bad("montant invalide");
+      // Lien de preuve (billets achetés, réservation…) : https uniquement, comme pour la cotisation.
+      const lien = payLink(b.lien);
       return sql`update event_items set nom = ${text(b.nom, 120, "Nom", true)},
-                   quantite = ${text(b.quantite, 60, "Quantité")}, montant = ${montant}, updated_at = now()
+                   quantite = ${text(b.quantite, 60, "Quantité")}, montant = ${montant}, lien = ${lien}, updated_at = now()
                  where id = ${uuid(b.id)} and event_id = ${E}`;
     }
     case "deleteItem":

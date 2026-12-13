@@ -143,6 +143,9 @@ input,textarea{font-family:inherit; font-size:16px}
 .ib .ico{width:16px; height:16px}
 .ib:active{transform:scale(.92)}
 .ib.del{color:#e03131}
+.proof{display:inline-flex; align-items:center; gap:5px; background:#e7f0ff; color:#1c4fb0; font-size:12px; font-weight:700;
+  padding:3px 9px; border-radius:20px; text-decoration:none}
+.proof .ico{width:13px; height:13px}
 
 .cat-empty{padding:16px; color:var(--muted); font-size:13.5px; text-align:center; border-top:1px solid var(--line)}
 
@@ -326,6 +329,12 @@ input,textarea{font-family:inherit; font-size:16px}
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
 <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8z"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 4v5M5 4v5M4 9v11M20 4c-1.5 1.5-1.5 4.5 0 6v10"/></symbol>
+<symbol id="i-party" viewBox="0 0 24 24"><path d="M4 20l5-14 9 9z"/><path d="M14 4l1 2M19 5l-2 2M20 10l-2-.5M12 2v2"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+<symbol id="i-cheese" viewBox="0 0 24 24"><path d="M3 18h18V11L9 6 3 11z"/><path d="M3 11h18"/><circle cx="8" cy="14.5" r="1"/><circle cx="15" cy="14" r="1.5"/></symbol>
 </defs></svg>
 
 <div id="app"></div>
@@ -404,13 +413,18 @@ function shareCode(i){ const e=myEvents[i]; if(e) shareText(codeMsg(e.titre, e.a
 /* Types de sortie (envoyés par le serveur) : icône de chaque type et de chaque rubrique. */
 let TYPES = {};
 const loadTypes = () => call("/api/types").then(r=>{ TYPES=r.types||{}; }).catch(()=>{});
-const TYPE_IC = {piquenique:"basket", barbecue:"flame", randonnee:"mountain", cinema:"film", restaurant:"utensils-crossed",
-  anniversaire:"cake-slice", plage:"sun", sport:"ball", autre:"sparkles"};
+/* L'icône de chaque type vient du serveur : ajouter un type ne demande pas de toucher à cette page. */
+const ICONS = new Set(["basket","flame","mountain","film","utensils-crossed","cake-slice","sun","ball","sparkles","plate","party","target","mic","car","ticket","music","gift","moon","cheese"]);
+const typeIc = t => (TYPES[t] && ICONS.has(TYPES[t].ic)) ? TYPES[t].ic : "sparkles";
 const typeLabel = t => (TYPES[t] && TYPES[t].label) || "Sortie";
 function catStyle(k){
   const K = String(k).toUpperCase();
   const pick = (ic, c) => ({ic, color:c});
-  if(/VIANDE/.test(K)) return pick("flame","#e8590c");
+  if(/FROMAGE/.test(K)) return pick("cheese","#e8a400");
+  if(/VIANDE|CHARCUTERIE/.test(K)) return pick("flame","#e8590c");
+  if(/GOÛTER/.test(K)) return pick("cake-slice","#d6336c");
+  if(/FILMS/.test(K)) return pick("film","#5f3dc4");
+  if(/DODO/.test(K)) return pick("moon","#364fc7");
   if(/DESSERT|GÂTEAU/.test(K)) return pick("cake-slice","#d6336c");
   if(/COTISATION/.test(K)) return pick("wallet","#f08c00");
   if(/BOISSON|^EAU/.test(K)) return pick("cup-soda","#7048e8");
@@ -425,10 +439,13 @@ function catStyle(k){
   if(/JEUX|ÉQUIPES/.test(K)) return pick("ball","#0b7285");
   if(/DÉCO/.test(K)) return pick("sparkles","#e64980");
   if(/APRÈS/.test(K)) return pick("utensils-crossed","#a61e4d");
+  if(/HÉBERGEMENT/.test(K)) return pick("pin","#5c940d");
+  if(/PRÉVOIR|AFFAIRES|APPORTER/.test(K)) return pick("package","#0a7075");
   return pick("package","#0a7075");
 }
 const mapsDir = q => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q);
 const mapsSearch = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return "lien"; } }
 function fmtShort(v){ const d=new Date(v); return isNaN(d)?"":d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}); }
 async function copy(text){
   try{ await navigator.clipboard.writeText(text); toast("Copié", true); }
@@ -521,7 +538,7 @@ function renderDashboard(){
     if(e.lieu) meta.push(`${ic('pin','sm')} ${esc(e.lieu)}`);
     meta.push(`${ic('users','sm')} ${e.nb_pers} pers. · ${e.nb_items} élément${e.nb_items>1?'s':''}`);
     html += `<div class="ev-card">
-      <div style="font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--brand-deep);text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:4px">${ic(TYPE_IC[e.type]||'sparkles','sm')} ${esc(typeLabel(e.type))}</div>
+      <div style="font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--brand-deep);text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:4px">${ic(typeIc(e.type),'sm')} ${esc(typeLabel(e.type))}</div>
       <h3>${esc(e.titre)}</h3>
       <div class="ev-meta">${meta.map(x=>`<span>${x}</span>`).join("")}</div>
       <div class="ev-link">${esc(eventUrl(e.slug))}</div>
@@ -552,7 +569,7 @@ function formVals(){
 function eventForm(v, mode){
   const t = TYPES[formType] || {lieu:"Lieu", lieuPh:"", rdvPh:"", details:[]};
   const types = Object.keys(TYPES).map(k=>`<button type="button" class="${k===formType?'on':''}" aria-pressed="${k===formType}"
-      onclick="pickType('${k}','${mode}')">${ic(TYPE_IC[k]||'sparkles')}${esc(TYPES[k].label)}</button>`).join("");
+      onclick="pickType('${k}','${mode}')">${ic(typeIc(k))}${esc(TYPES[k].label)}</button>`).join("");
   return `
     <div class="field"><label>Type de sortie</label></div><div class="types">${types}</div>
     <div class="field"><label for="f-t">Titre</label><input id="f-t" maxlength="80" value="${esc(v.titre)}" placeholder="ex : ${esc(t.label||'Sortie')} entre potes"></div>
@@ -739,7 +756,7 @@ function render(){
     <div class="brand-row">
       <div class="logo-box">${logo}</div>
       <div>
-        <div class="type-badge">${ic(TYPE_IC[ev.type]||'sparkles')} ${esc(typeLabel(ev.type))}</div>
+        <div class="type-badge">${ic(typeIc(ev.type))} ${esc(typeLabel(ev.type))}</div>
         <h1 class="wordmark">${esc(ev.titre||"DJOCHO")}</h1>
         <div class="tagline">La liste partagée du groupe — tout le monde voit les changements</div>
       </div>
@@ -814,11 +831,12 @@ function render(){
             ${it.quantite?`<span class="qty">${esc(it.quantite)}</span>`:""}
             ${(isCotis && Number(it.montant))?`<span class="money">${ic('coins')} ${money(it.montant)} €</span>`:""}
             ${(it.valide&&it.checked_by)?`<span class="by"><span class="av">${esc(initials(it.checked_by))}</span>${esc(it.checked_by)}</span>`:""}
+            ${it.lien?`<a class="proof" href="${esc(it.lien)}" target="_blank" rel="noopener noreferrer">${ic('link','sm')} Voir · ${esc(hostOf(it.lien))}</a>`:""}
           </div>
         </div>
         ${src?`<img class="thumb" alt="" src="${esc(src)}" onclick="pickPhoto('${it.id}')">`:""}
         <div class="row-btns">
-          ${it.has_photo?"":`<button class="ib" title="Ajouter une photo" aria-label="Ajouter une photo" onclick="pickPhoto('${it.id}')">${ic('camera')}</button>`}
+          ${it.has_photo?"":`<button class="ib" title="Ajouter une photo (billets, preuve…)" aria-label="Ajouter une photo" onclick="pickPhoto('${it.id}')">${ic('camera')}</button>`}
           <button class="ib" title="Modifier" aria-label="Modifier" onclick="editItem('${it.id}')">${ic('pencil')}</button>
           <button class="ib del" title="Supprimer" aria-label="Supprimer" onclick="delItem('${it.id}')">${ic('trash')}</button>
         </div>
@@ -869,6 +887,8 @@ function editItem(id){
     <h3>${ic('pencil')} Modifier</h3>
     <div class="field"><label for="e-nom">Quoi / qui</label><input id="e-nom" maxlength="120" value="${esc(it.nom)}"></div>
     <div class="field"><label for="e-qty">Quantité (optionnel)</label><input id="e-qty" maxlength="60" value="${esc(it.quantite||'')}" placeholder="ex : 2 kg, 12 canettes"></div>
+    <div class="field"><label for="e-lien">Lien (optionnel) : billets achetés, réservation…</label><input id="e-lien" type="url" maxlength="300" value="${esc(it.lien||'')}" placeholder="https://…"></div>
+    <p class="hint" style="margin-top:-6px">Pour une preuve en image (photo des billets, capture de la réservation), utilise le bouton appareil photo de la ligne.</p>
     ${isCotis?`<div class="field"><label for="e-mnt">Montant (€)</label><input id="e-mnt" type="number" min="0" step="0.01" inputmode="decimal" value="${Number(it.montant)||''}" placeholder="ex : 10"></div>`:""}
     <div class="sheet-btns">
       <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
@@ -878,7 +898,7 @@ function editItem(id){
 async function saveItem(id,isCotis){
   const nom=$('e-nom').value.trim(), quantite=$('e-qty').value.trim();
   if(!nom){ toast("Écris au moins un nom"); return; }
-  const patch={id, nom, quantite};
+  const patch={id, nom, quantite, lien:$('e-lien').value.trim()};
   if(isCotis) patch.montant=Number($('e-mnt').value)||0;
   if(await act('updateItem',patch,"Modifié")) closeSheet();
 }

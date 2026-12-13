@@ -140,14 +140,14 @@ export function details(type, v) {
   return out;
 }
 
-// Lien de paiement de la cotisation : https uniquement, jamais autre chose (pas de javascript:, etc.).
+// Lien (cotisation, billets, réservation) : https uniquement, jamais autre chose (pas de javascript:, etc.).
 export function payLink(v) {
-  const s = text(v, 300, "Lien de paiement");
+  const s = text(v, 300, "Lien");
   if (!s) return "";
   let u;
-  try { u = new URL(s); } catch { throw new Bad("lien de paiement invalide (il doit commencer par https://)"); }
+  try { u = new URL(s); } catch { throw new Bad("lien invalide (il doit commencer par https://)"); }
   if (u.protocol !== "https:" || !u.hostname.includes(".") || u.username || u.password)
-    throw new Bad("lien de paiement invalide (il doit commencer par https://)");
+    throw new Bad("lien invalide (il doit commencer par https://)");
   return u.href;
 }
 export function euros(v, name) {

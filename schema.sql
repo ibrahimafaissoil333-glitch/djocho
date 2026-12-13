@@ -53,6 +53,7 @@ create table event_items (
   valide boolean not null default false,
   checked_by text not null default '' check (length(checked_by) <= 40),
   photo text check (photo is null or length(photo) <= 400000),
+  lien text not null default '' check (lien = '' or (lien ~ '^https://' and length(lien) <= 300)), -- preuve : billets, réservation
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

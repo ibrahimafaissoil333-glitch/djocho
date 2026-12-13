@@ -4,6 +4,7 @@
 
 export const TYPES = {
   piquenique: {
+    ic: "basket",
     label: "Pique-nique",
     lieu: "Où ? (parc, jardin, bord de l'eau…)", lieuPh: "ex : Parc de la Villette, prairie du Triangle",
     rdvPh: "ex : entrée principale, côté métro",
@@ -19,6 +20,7 @@ export const TYPES = {
     ],
   },
   barbecue: {
+    ic: "flame",
     label: "Barbecue",
     lieu: "Où ?", lieuPh: "ex : Parc de la Villette, aire de barbecue",
     rdvPh: "ex : devant l'entrée du parc",
@@ -34,6 +36,7 @@ export const TYPES = {
     ],
   },
   randonnee: {
+    ic: "mountain",
     label: "Randonnée",
     lieu: "Départ du parcours", lieuPh: "ex : Forêt de Fontainebleau, parking du Bas-Bréau",
     rdvPh: "ex : Gare de Lyon, sous l'horloge",
@@ -52,6 +55,7 @@ export const TYPES = {
     ],
   },
   cinema: {
+    ic: "film",
     label: "Cinéma",
     lieu: "Quel cinéma ?", lieuPh: "ex : nom et adresse du cinéma",
     rdvPh: "ex : devant l'entrée, côté caisses",
@@ -68,14 +72,38 @@ export const TYPES = {
     ],
   },
   restaurant: {
+    ic: "utensils-crossed",
     label: "Restaurant",
     lieu: "Quel restaurant ?", lieuPh: "ex : nom et adresse du restaurant",
     rdvPh: "ex : devant le restaurant",
-    details: [{ k: "reservation", label: "Réservé au nom de", ph: "ex : Awa" }],
-    cats: ["RÉSERVATION", "TRANSPORT"],
-    suggest: [["RÉSERVATION", "Appeler pour réserver", ""], ["TRANSPORT", "Voiture (places libres)", ""]],
+    details: [
+      { k: "cuisine", label: "Type de cuisine", ph: "ex : comorienne, italienne, grillades" },
+      { k: "reservation", label: "Réservé au nom de", ph: "ex : Awa" },
+    ],
+    cats: ["RÉSERVATION", "TRANSPORT", "À PRÉVOIR"],
+    suggest: [
+      ["RÉSERVATION", "Appeler pour réserver", ""], ["RÉSERVATION", "Vérifier les prix du menu", ""],
+      ["TRANSPORT", "Voiture (places libres)", ""], ["À PRÉVOIR", "Liquide ou carte pour payer", "chacun"],
+    ],
+  },
+  buffet: {
+    ic: "plate",
+    label: "Buffet à volonté",
+    lieu: "Quel buffet ?", lieuPh: "ex : nom et adresse du buffet",
+    rdvPh: "ex : devant l'entrée du buffet",
+    details: [
+      { k: "formule", label: "Formule et prix", ph: "ex : midi 15 €, soir 22 €" },
+      { k: "reservation", label: "Réservé au nom de", ph: "ex : Awa" },
+    ],
+    cats: ["RÉSERVATION", "TRANSPORT", "À PRÉVOIR"],
+    suggest: [
+      ["RÉSERVATION", "Réserver une table pour le groupe", ""], ["RÉSERVATION", "Vérifier les prix midi / soir et enfants", ""],
+      ["TRANSPORT", "Voiture (places libres)", ""],
+      ["À PRÉVOIR", "Liquide ou carte pour payer", "chacun"], ["À PRÉVOIR", "Arriver le ventre vide", "chacun"],
+    ],
   },
   anniversaire: {
+    ic: "cake-slice",
     label: "Anniversaire",
     lieu: "Où ?", lieuPh: "ex : chez Amina, adresse",
     rdvPh: "ex : en bas de l'immeuble",
@@ -88,7 +116,55 @@ export const TYPES = {
       ["CADEAU", "Cadeau commun", ""], ["MUSIQUE", "Enceinte", ""], ["MUSIQUE", "Playlist", ""],
     ],
   },
+  soiree: {
+    ic: "party",
+    label: "Soirée / fête",
+    lieu: "Où ?", lieuPh: "ex : chez Karim, adresse",
+    rdvPh: "ex : code de la porte, étage",
+    details: [{ k: "theme", label: "Thème ou tenue", ph: "ex : tout en blanc" }],
+    cats: ["BOISSONS", "À MANGER", "MUSIQUE", "DÉCO", "MATÉRIEL"],
+    suggest: [
+      ["BOISSONS", "Jus et sodas", ""], ["BOISSONS", "Eau", ""], ["BOISSONS", "Glaçons", ""],
+      ["À MANGER", "Pizzas ou plats", ""], ["À MANGER", "Chips et gâteaux apéro", ""], ["À MANGER", "Dessert", ""],
+      ["MUSIQUE", "Enceinte", ""], ["MUSIQUE", "Playlist", ""],
+      ["DÉCO", "Guirlandes lumineuses", ""],
+      ["MATÉRIEL", "Gobelets, assiettes, serviettes", ""], ["MATÉRIEL", "Sacs poubelle", ""],
+    ],
+  },
+  pyjama: {
+    ic: "moon",
+    label: "Soirée pyjama",
+    lieu: "Chez qui ?", lieuPh: "ex : chez Amina, adresse",
+    rdvPh: "ex : arrivée vers 18h, code de la porte",
+    details: [{ k: "fin", label: "Jusqu'à quand", ph: "ex : on dort sur place, départ dimanche 11h" }],
+    cats: ["JEUX", "GOÛTER", "BOISSONS", "FILMS", "DODO"],
+    suggest: [
+      ["JEUX", "Jeu de cartes (UNO…)", ""], ["JEUX", "Jeux de société", ""], ["JEUX", "Console et manettes", ""],
+      ["GOÛTER", "Gâteaux et biscuits", ""], ["GOÛTER", "Bonbons", ""], ["GOÛTER", "Pop-corn", ""], ["GOÛTER", "Petit-déjeuner du lendemain", ""],
+      ["BOISSONS", "Jus de fruits", ""], ["BOISSONS", "Chocolat chaud", ""],
+      ["FILMS", "Choisir les films", ""],
+      ["DODO", "Pyjama", "chacun"], ["DODO", "Sac de couchage ou matelas", "chacun"], ["DODO", "Oreiller", "chacun"], ["DODO", "Brosse à dents", "chacun"],
+    ],
+  },
+  raclette: {
+    ic: "cheese",
+    label: "Raclette",
+    lieu: "Chez qui ?", lieuPh: "ex : chez Karim, adresse",
+    rdvPh: "ex : code de la porte, étage",
+    details: [],
+    cats: ["FROMAGE", "CHARCUTERIE ET VIANDE", "ACCOMPAGNEMENT", "BOISSONS", "DESSERT", "MATÉRIEL"],
+    suggest: [
+      ["FROMAGE", "Fromage à raclette", "environ 200 g par personne"],
+      ["CHARCUTERIE ET VIANDE", "Charcuterie ou viande froide", "environ 150 g par personne"],
+      ["ACCOMPAGNEMENT", "Pommes de terre", "environ 250 g par personne"], ["ACCOMPAGNEMENT", "Cornichons", ""],
+      ["ACCOMPAGNEMENT", "Oignons blancs", ""], ["ACCOMPAGNEMENT", "Salade verte", ""], ["ACCOMPAGNEMENT", "Pain", ""],
+      ["BOISSONS", "Jus et sodas", ""], ["BOISSONS", "Eau", ""],
+      ["DESSERT", "Fruits ou sorbet", ""],
+      ["MATÉRIEL", "Appareil à raclette", ""], ["MATÉRIEL", "Rallonge électrique", ""], ["MATÉRIEL", "Grande casserole pour les pommes de terre", ""],
+    ],
+  },
   plage: {
+    ic: "sun",
     label: "Plage",
     lieu: "Quelle plage ?", lieuPh: "ex : nom de la plage",
     rdvPh: "ex : parking de la plage",
@@ -102,6 +178,7 @@ export const TYPES = {
     ],
   },
   sport: {
+    ic: "ball",
     label: "Sport / match",
     lieu: "Quel terrain ?", lieuPh: "ex : city-stade ou salle, adresse",
     rdvPh: "ex : devant le terrain",
@@ -112,7 +189,57 @@ export const TYPES = {
       ["EAU", "Bouteilles d'eau", ""], ["ÉQUIPES", "Faire les équipes", ""],
     ],
   },
+  activite: {
+    ic: "target",
+    label: "Activité / loisirs",
+    lieu: "Où ?", lieuPh: "ex : bowling, karting, laser game, escape game…",
+    rdvPh: "ex : à l'accueil",
+    details: [
+      { k: "activite", label: "Activité", ph: "ex : bowling" },
+      { k: "creneau", label: "Créneau réservé", ph: "ex : 15h - 17h" },
+    ],
+    cats: ["RÉSERVATION", "TRANSPORT", "À PRÉVOIR"],
+    suggest: [
+      ["RÉSERVATION", "Réserver le créneau", ""], ["RÉSERVATION", "Vérifier le prix par personne", ""],
+      ["TRANSPORT", "Voiture (places libres)", ""],
+      ["À PRÉVOIR", "Tenue confortable", "chacun"], ["À PRÉVOIR", "Chaussettes (bowling, trampoline)", "chacun"],
+    ],
+  },
+  concert: {
+    ic: "mic",
+    label: "Concert / spectacle",
+    lieu: "Quelle salle ?", lieuPh: "ex : nom et adresse de la salle",
+    rdvPh: "ex : devant l'entrée principale",
+    details: [
+      { k: "artiste", label: "Artiste ou spectacle", ph: "ex : nom de l'artiste" },
+      { k: "portes", label: "Ouverture des portes", ph: "ex : 19h" },
+    ],
+    cats: ["BILLETS", "TRANSPORT", "À PRÉVOIR"],
+    suggest: [
+      ["BILLETS", "Acheter les billets", ""], ["BILLETS", "Envoyer les billets à chacun", ""],
+      ["TRANSPORT", "Trajet aller", ""], ["TRANSPORT", "Trajet retour (dernier métro ?)", ""],
+      ["À PRÉVOIR", "Pièce d'identité", "chacun"], ["À PRÉVOIR", "Batterie de téléphone", ""],
+    ],
+  },
+  weekend: {
+    ic: "car",
+    label: "Week-end / voyage",
+    lieu: "Destination", lieuPh: "ex : Deauville",
+    rdvPh: "ex : gare Saint-Lazare, quai",
+    details: [
+      { k: "logement", label: "Logement", ph: "ex : gîte, hôtel, Airbnb" },
+      { k: "retour", label: "Retour", ph: "ex : dimanche 18h" },
+    ],
+    cats: ["TRANSPORT", "HÉBERGEMENT", "À MANGER", "AFFAIRES"],
+    suggest: [
+      ["TRANSPORT", "Billets de train ou covoiturage", ""],
+      ["HÉBERGEMENT", "Réserver le logement", ""], ["HÉBERGEMENT", "Draps et serviettes ?", ""],
+      ["À MANGER", "Courses du premier soir", ""], ["À MANGER", "Petit-déjeuner", ""],
+      ["AFFAIRES", "Pièce d'identité", "chacun"], ["AFFAIRES", "Chargeurs", "chacun"], ["AFFAIRES", "Trousse de toilette", "chacun"],
+    ],
+  },
   autre: {
+    ic: "sparkles",
     label: "Autre sortie",
     lieu: "Où ?", lieuPh: "ex : lieu de la sortie",
     rdvPh: "ex : point de rencontre",
@@ -125,5 +252,5 @@ export const TYPES = {
 // Ce qu'on envoie au site (sans les suggestions, inutiles côté navigateur).
 export const publicTypes = () =>
   Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, {
-    label: t.label, lieu: t.lieu, lieuPh: t.lieuPh, rdvPh: t.rdvPh, details: t.details, cats: t.cats,
+    ic: t.ic, label: t.label, lieu: t.lieu, lieuPh: t.lieuPh, rdvPh: t.rdvPh, details: t.details, cats: t.cats,
   }]));
