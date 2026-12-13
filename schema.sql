@@ -54,6 +54,11 @@ create table event_items (
   checked_by text not null default '' check (length(checked_by) <= 40),
   photo text check (photo is null or length(photo) <= 400000),
   lien text not null default '' check (lien = '' or (lien ~ '^https://' and length(lien) <= 300)), -- preuve : billets, réservation
+  note text not null default '' check (length(note) <= 200),          -- détails : type de boisson, de viande…
+  heure text not null default '' check (length(heure) <= 30),         -- heure du train, du coucher…
+  adresse text not null default '' check (length(adresse) <= 160),    -- hôtel, point de départ…
+  mode text not null default '' check (mode in ('','train','metro','bus','tram','voiture','covoiturage','taxi','velo','pied','avion')),  -- type de transport
+  membres text not null default '' check (length(membres) <= 400),    -- joueurs d'une équipe
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -64,6 +69,8 @@ create table event_participants (
   event_id uuid not null references events(id) on delete cascade,
   nom text not null check (length(nom) between 1 and 40),
   accompagnants int not null default 0 check (accompagnants between 0 and 50),
+  statut text not null default 'oui' check (statut in ('oui','peutetre','non')),  -- je viens / pas sûr / je ne viens pas
+  secret_hash text,                            -- empreinte du jeton qui permet à la personne de changer SA réponse
   created_at timestamptz not null default now()
 );
 create index on event_participants (event_id, created_at);

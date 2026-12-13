@@ -146,6 +146,33 @@ input,textarea{font-family:inherit; font-size:16px}
 .proof{display:inline-flex; align-items:center; gap:5px; background:#e7f0ff; color:#1c4fb0; font-size:12px; font-weight:700;
   padding:3px 9px; border-radius:20px; text-decoration:none}
 .proof .ico{width:13px; height:13px}
+.item-note{font-size:13px; color:#3f5553; margin-top:3px; line-height:1.35; overflow-wrap:anywhere}
+.mchip{display:inline-flex; align-items:center; gap:5px; background:#eef3f2; color:var(--ink); font-size:12px; font-weight:700;
+  padding:3px 9px; border-radius:20px; text-decoration:none; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mchip .ico{width:13px; height:13px; flex:0 0 auto}
+a.mchip{background:#e7f7f8; color:var(--brand-deep)}
+.players{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px}
+.players span{background:#f4efe4; border-radius:20px; padding:3px 9px 3px 3px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:5px}
+.players span i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px}
+.thumb{cursor:pointer}
+.photo-big{width:100%; max-height:60vh; object-fit:contain; border-radius:14px; background:#f4efe4; display:block; margin-bottom:12px}
+.photo-row{display:flex; align-items:center; gap:10px; margin-bottom:13px}
+.photo-row img{width:56px; height:56px; border-radius:12px; object-fit:cover}
+.photo-row button,.pos-btn{border:none; background:#f4efe4; color:var(--ink); font-weight:700; font-size:13px; padding:9px 12px; border-radius:10px}
+.field select{width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:12px; background:#fbfaf6; font:inherit; font-size:16px; color:var(--ink)}
+.row2{display:flex; gap:8px; align-items:flex-end}
+.row2 .field{flex:1; min-width:0}
+.pick-players{display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 12px}
+.pick-players label{display:inline-flex; align-items:center; gap:6px; background:#f4efe4; border-radius:20px; padding:6px 10px; font-size:13px; font-weight:600}
+.pick-players input{width:16px; height:16px; margin:0}
+.rsvp{display:grid; gap:8px; margin-bottom:14px}
+.rsvp button{border:2px solid var(--line); background:#fff; border-radius:13px; padding:13px; font-weight:800; font-size:15px; text-align:left;
+  display:flex; align-items:center; gap:10px; color:var(--ink)}
+.rsvp button.on{border-color:var(--brand); background:#e7f7f8}
+.rsvp .dotc{width:12px; height:12px; border-radius:50%; flex:0 0 auto}
+.ppl-group{padding:0 16px 6px; font-size:12px; font-weight:800; letter-spacing:.05em; color:var(--muted); text-transform:uppercase}
+.chip.maybe{background:#fff4d6}
+.chip.no{background:#f3f1ee; color:var(--muted); text-decoration:line-through}
 
 .cat-empty{padding:16px; color:var(--muted); font-size:13.5px; text-align:center; border-top:1px solid var(--line)}
 
@@ -436,15 +463,23 @@ function catStyle(k){
   if(/SÉCURITÉ/.test(K)) return pick("shield","#c92a2a");
   if(/CADEAU/.test(K)) return pick("gift","#d6336c");
   if(/MUSIQUE/.test(K)) return pick("music","#5f3dc4");
-  if(/JEUX|ÉQUIPES/.test(K)) return pick("ball","#0b7285");
+  if(/ÉQUIPES/.test(K)) return pick("users","#1864ab");
+  if(/JEUX/.test(K)) return pick("ball","#0b7285");
   if(/DÉCO/.test(K)) return pick("sparkles","#e64980");
   if(/APRÈS/.test(K)) return pick("utensils-crossed","#a61e4d");
   if(/HÉBERGEMENT/.test(K)) return pick("pin","#5c940d");
-  if(/PRÉVOIR|AFFAIRES|APPORTER/.test(K)) return pick("package","#0a7075");
+  if(/SÉANCES|PROGRAMME|PRÉVOIR|À FAIRE/.test(K)) return pick("clock","#0b7285");
+  if(/AFFAIRES|APPORTER/.test(K)) return pick("package","#0a7075");
   return pick("package","#0a7075");
 }
 const mapsDir = q => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q);
 const mapsSearch = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const MODES = {train:"Train", metro:"Métro / RER", bus:"Bus", tram:"Tram", voiture:"Voiture", covoiturage:"Covoiturage",
+  taxi:"Taxi / VTC", velo:"Vélo", pied:"À pied", avion:"Avion"};
+const DEFAULT_META = {note:"ex : marque, taille, précisions…", qty:"ex : 2", link:"Lien (optionnel)"};
+const metaOf = cat => ((TYPES[ev.type]||{}).meta||{})[cat] || DEFAULT_META;
+const hasF = (m,f) => (m.fields||[]).includes(f);
+const splitNames = s => String(s||"").split(",").map(x=>x.trim()).filter(Boolean);
 function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return "lien"; } }
 function fmtShort(v){ const d=new Date(v); return isNaN(d)?"":d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}); }
 async function copy(text){
@@ -736,7 +771,9 @@ function countdownText(){
   if(days===0)return "C'est aujourd'hui";
   return "Événement passé";
 }
-function headcount(){ return participants.reduce((n,p)=>n+1+(p.accompagnants||0), 0); }
+function headcount(){ return participants.filter(p=>(p.statut||'oui')==='oui').reduce((n,p)=>n+1+(p.accompagnants||0), 0); }
+/* Ma réponse sur ce téléphone : l'identifiant et le jeton secret qui me permet de la changer. */
+function myReply(){ try{ const r=JSON.parse(lsGet('djocho_p_'+SLUG)||"null"); return r && participants.some(p=>p.id===r.id) ? r : null; }catch(e){ return null; } }
 function money(v){ const n=Number(v)||0; return n.toLocaleString('fr-FR',{maximumFractionDigits:2}); }
 
 function render(){
@@ -783,7 +820,7 @@ function render(){
       <button class="help-x" aria-label="Fermer" onclick="dismissHelp()">${ic('x')}</button>
       <div class="help-title">Comment ça marche</div>
       <div class="help-steps">
-        <div class="hstep"><div class="badge">${ic('plus')}</div><div><b>Ajoute ce que tu apportes</b> dans la bonne rubrique (boissons, matériel…).</div></div>
+        <div class="hstep"><div class="badge">${ic('plus')}</div><div><b>Ajoute ce que tu apportes</b> dans la bonne rubrique. Le crayon permet d'ajouter des détails, une photo, un lien, une heure ou une adresse.</div></div>
         <div class="hstep"><div class="badge">${ic('check')}</div><div><b>Coche ce que tu prends en charge.</b> <span>Ton prénom s'affiche pour que le groupe sache qui s'en occupe.</span></div></div>
         <div class="hstep"><div class="badge">${ic('users')}</div><div><b>Liste privée.</b> <span>Il faut le lien et le code d'accès pour l'ouvrir : ne les publie pas en dehors du groupe.</span></div></div>
       </div></div>`;
@@ -793,18 +830,18 @@ function render(){
   html += `<div class="panel">
     <div class="panel-head">${ic('users')}<h2>Participants</h2>
       <span class="headcount">${headcount()} pers.</span></div>`;
-  if(participants.length){
-    html += `<div class="people">`;
-    participants.forEach(p=>{
-      html += `<span class="chip"><span class="av">${esc(initials(p.nom))}</span>${esc(p.nom)}
+  const mine = myReply();
+  const chip = (p, cls) => `<span class="chip ${cls}"><span class="av">${esc(initials(p.nom))}</span>${esc(p.nom)}
         ${p.accompagnants?`<span class="plus">+${p.accompagnants}</span>`:""}
         ${ev.is_owner?`<button class="x" aria-label="Retirer ${esc(p.nom)}" onclick="delParticipant('${p.id}')">${ic('x')}</button>`:""}</span>`;
-    });
-    html += `<span class="chip add" onclick="addParticipant()"><span class="av">${ic('plus')}</span>Je viens</span></div>`;
-  } else {
-    html += `<div class="empty-note">Personne n'a encore confirmé sa présence.</div>
-      <div class="people"><span class="chip add" onclick="addParticipant()"><span class="av">${ic('plus')}</span>Je viens</span></div>`;
-  }
+  const groups = [["oui","Viennent",""],["peutetre","Pas sûrs","maybe"],["non","Ne viennent pas","no"]];
+  if(!participants.length) html += `<div class="empty-note">Personne n'a encore répondu.</div>`;
+  groups.forEach(([st,label,cls])=>{
+    const list = participants.filter(p=>(p.statut||'oui')===st);
+    if(!list.length) return;
+    html += `<div class="ppl-group">${label} · ${list.length}</div><div class="people">${list.map(p=>chip(p,cls)).join("")}</div>`;
+  });
+  html += `<div class="people"><button class="chip add" style="border:none" onclick="addParticipant()"><span class="av">${ic(mine?'pencil':'plus')}</span>${mine?'Changer ma réponse':'Je réponds'}</button></div>`;
   html += `</div>`;
 
   const own = ev.cats||[];
@@ -827,17 +864,24 @@ function render(){
         <button class="check" aria-label="${it.valide?'Décocher':'Cocher'}" onclick="toggle('${it.id}')">${ic('check')}</button>
         <div class="item-main">
           <div class="item-name">${esc(it.nom)}</div>
+          ${it.note?`<div class="item-note">${esc(it.note)}</div>`:""}
           <div class="item-sub">
+            ${it.mode&&MODES[it.mode]?`<span class="mchip">${ic('car','sm')} ${esc(MODES[it.mode])}</span>`:""}
+            ${it.heure?`<span class="mchip">${ic('clock','sm')} ${esc(it.heure)}</span>`:""}
+            ${it.adresse?(/^https:\/\//.test(it.adresse)
+              ?`<a class="mchip" href="${esc(it.adresse)}" target="_blank" rel="noopener noreferrer">${ic('nav','sm')} Position · ${esc(hostOf(it.adresse))}</a>`
+              :`<a class="mchip" href="${esc(mapsSearch(it.adresse))}" target="_blank" rel="noopener noreferrer">${ic('pin','sm')} ${esc(it.adresse)}</a>`):""}
             ${it.quantite?`<span class="qty">${esc(it.quantite)}</span>`:""}
             ${(isCotis && Number(it.montant))?`<span class="money">${ic('coins')} ${money(it.montant)} €</span>`:""}
             ${(it.valide&&it.checked_by)?`<span class="by"><span class="av">${esc(initials(it.checked_by))}</span>${esc(it.checked_by)}</span>`:""}
             ${it.lien?`<a class="proof" href="${esc(it.lien)}" target="_blank" rel="noopener noreferrer">${ic('link','sm')} Voir · ${esc(hostOf(it.lien))}</a>`:""}
           </div>
+          ${it.membres?`<div class="players">${splitNames(it.membres).map(n=>`<span><i>${esc(initials(n))}</i>${esc(n)}</span>`).join("")}</div>`:""}
         </div>
-        ${src?`<img class="thumb" alt="" src="${esc(src)}" onclick="pickPhoto('${it.id}')">`:""}
+        ${src?`<img class="thumb" alt="Photo : ${esc(it.nom)}" src="${esc(src)}" onclick="viewPhoto('${it.id}')">`:""}
         <div class="row-btns">
-          ${it.has_photo?"":`<button class="ib" title="Ajouter une photo (billets, preuve…)" aria-label="Ajouter une photo" onclick="pickPhoto('${it.id}')">${ic('camera')}</button>`}
-          <button class="ib" title="Modifier" aria-label="Modifier" onclick="editItem('${it.id}')">${ic('pencil')}</button>
+          ${it.has_photo?"":`<button class="ib" title="Ajouter une photo" aria-label="Ajouter une photo" onclick="pickPhoto('${it.id}')">${ic('camera')}</button>`}
+          <button class="ib" title="Détails, lien, heure…" aria-label="Modifier ${esc(it.nom)}" onclick="editItem('${it.id}')">${ic('pencil')}</button>
           <button class="ib del" title="Supprimer" aria-label="Supprimer" onclick="delItem('${it.id}')">${ic('trash')}</button>
         </div>
       </div>`;
@@ -882,13 +926,31 @@ async function toggle(id){
 }
 function editItem(id){
   const it=items.find(x=>x.id===id); if(!it) return;
-  const isCotis=it.categorie==="COTISATION";
+  const isCotis=it.categorie==="COTISATION", isTeam=it.categorie==="ÉQUIPES";
+  const m=metaOf(it.categorie);
+  const src = it.has_photo ? media[it.id+":"+it.photo_v] : null;
+  const known = participants.filter(p=>(p.statut||'oui')!=='non').map(p=>p.nom);
+  const inTeam = splitNames(it.membres);
+  const others = inTeam.filter(n=>!known.includes(n));
   openSheet(`
-    <h3>${ic('pencil')} Modifier</h3>
-    <div class="field"><label for="e-nom">Quoi / qui</label><input id="e-nom" maxlength="120" value="${esc(it.nom)}"></div>
-    <div class="field"><label for="e-qty">Quantité (optionnel)</label><input id="e-qty" maxlength="60" value="${esc(it.quantite||'')}" placeholder="ex : 2 kg, 12 canettes"></div>
-    <div class="field"><label for="e-lien">Lien (optionnel) : billets achetés, réservation…</label><input id="e-lien" type="url" maxlength="300" value="${esc(it.lien||'')}" placeholder="https://…"></div>
-    <p class="hint" style="margin-top:-6px">Pour une preuve en image (photo des billets, capture de la réservation), utilise le bouton appareil photo de la ligne.</p>
+    <h3>${ic('pencil')} ${isTeam?"L'équipe":"Modifier"}</h3>
+    <p class="hint">${esc(it.categorie.charAt(0)+it.categorie.slice(1).toLowerCase())} · ajoute autant de détails que tu veux, tout est facultatif sauf le nom.</p>
+    <div class="field"><label for="e-nom">${isTeam?"Nom de l'équipe":"Quoi"}</label><input id="e-nom" maxlength="120" value="${esc(it.nom)}"></div>
+    ${m.qty!==""?`<div class="field"><label for="e-qty">Quantité</label><input id="e-qty" maxlength="60" value="${esc(it.quantite||'')}" placeholder="${esc(m.qty||'ex : 2')}"></div>`:`<input id="e-qty" type="hidden" value="${esc(it.quantite||'')}">`}
+    <div class="field"><label for="e-note">Détails</label><input id="e-note" maxlength="200" value="${esc(it.note||'')}" placeholder="${esc(m.note||'')}"></div>
+    ${hasF(m,'mode')?`<div class="field"><label for="e-mode">Type de transport</label><select id="e-mode"><option value="">—</option>${Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${it.mode===k?'selected':''}>${v}</option>`).join("")}</select></div>`:""}
+    ${hasF(m,'heure')?`<div class="field"><label for="e-heure">${esc(m.heureLabel||'Heure')}</label><input id="e-heure" maxlength="30" value="${esc(it.heure||'')}" placeholder="ex : 8h15"></div>`:""}
+    ${hasF(m,'adresse')?`<div class="row2"><div class="field"><label for="e-adr">${esc(m.adresse||'Adresse')}</label><input id="e-adr" maxlength="160" value="${esc(it.adresse||'')}" placeholder="adresse, ou colle un lien de position"></div>
+      <div class="field" style="flex:0 0 auto"><button type="button" class="pos-btn" onclick="myPosition()">${ic('nav','sm')} Ma position</button></div></div>
+      <p class="hint" style="margin-top:-8px">Tu peux écrire une adresse, appuyer sur « Ma position », ou coller un lien de position (Google Maps, suivi du taxi ou du VTC…).</p>`:""}
+    ${hasF(m,'membres')?`<div class="field" style="margin-bottom:6px"><label>Joueurs de l'équipe</label></div>
+      ${known.length?`<div class="pick-players">${known.map(n=>`<label><input type="checkbox" class="e-pl" value="${esc(n)}" ${inTeam.includes(n)?'checked':''}> ${esc(n)}</label>`).join("")}</div>`:""}
+      <div class="field"><label for="e-mem">Autres joueurs (séparés par des virgules)</label><input id="e-mem" maxlength="400" value="${esc(others.join(', '))}" placeholder="ex : Karim, Yanis"></div>`:""}
+    <div class="field"><label for="e-lien">${esc(m.link||'Lien (optionnel)')}</label><input id="e-lien" type="url" maxlength="300" value="${esc(it.lien||'')}" placeholder="https://…"></div>
+    <div class="field" style="margin-bottom:6px"><label>${esc(m.photo||'Photo (optionnel)')}</label></div>
+    <div class="photo-row">${src?`<img src="${esc(src)}" alt="">`:""}
+      <button type="button" onclick="pickPhoto('${it.id}')">${ic('camera','sm')} ${src?'Changer':'Prendre ou choisir une photo'}</button>
+      ${it.has_photo?`<button type="button" onclick="removePhoto('${it.id}')">${ic('trash','sm')} Retirer</button>`:""}</div>
     ${isCotis?`<div class="field"><label for="e-mnt">Montant (€)</label><input id="e-mnt" type="number" min="0" step="0.01" inputmode="decimal" value="${Number(it.montant)||''}" placeholder="ex : 10"></div>`:""}
     <div class="sheet-btns">
       <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
@@ -896,11 +958,41 @@ function editItem(id){
     </div>`);
 }
 async function saveItem(id,isCotis){
-  const nom=$('e-nom').value.trim(), quantite=$('e-qty').value.trim();
+  const v = id2 => { const el=$(id2); return el ? el.value.trim() : ""; };
+  const nom=v('e-nom');
   if(!nom){ toast("Écris au moins un nom"); return; }
-  const patch={id, nom, quantite, lien:$('e-lien').value.trim()};
+  let membres = "";
+  if($('e-mem')){
+    const picked=[...document.querySelectorAll('.e-pl:checked')].map(x=>x.value);
+    membres = [...new Set(picked.concat(splitNames(v('e-mem'))))].join(", ");
+  }
+  const patch={id, nom, quantite:v('e-qty'), note:v('e-note'), lien:v('e-lien'), mode:v('e-mode'), heure:v('e-heure'), adresse:v('e-adr'), membres};
   if(isCotis) patch.montant=Number($('e-mnt').value)||0;
-  if(await act('updateItem',patch,"Modifié")) closeSheet();
+  if(await act('updateItem',patch,"Enregistré")) closeSheet();
+}
+/* « Ma position » : seulement si la personne appuie, et seulement si son téléphone l'autorise. */
+function myPosition(){
+  if(!navigator.geolocation){ toast("Position non disponible sur cet appareil"); return; }
+  toast("Recherche de ta position…");
+  navigator.geolocation.getCurrentPosition(p=>{
+    const el=$('e-adr'); if(el) el.value = p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);
+    toast("Position ajoutée", true);
+  }, ()=>toast("Position refusée ou introuvable"), {enableHighAccuracy:true, timeout:10000});
+}
+function viewPhoto(id){
+  const it=items.find(x=>x.id===id); const src = it && media[it.id+":"+it.photo_v]; if(!src) return;
+  openSheet(`
+    <h3>${ic('image')} ${esc(it.nom)}</h3>
+    <img class="photo-big" src="${esc(src)}" alt="Photo : ${esc(it.nom)}">
+    <div class="sheet-btns">
+      <button class="btn-ghost" onclick="removePhoto('${it.id}')">Retirer</button>
+      <button class="btn-ghost" onclick="pickPhoto('${it.id}')">Changer</button>
+      <button class="btn-primary" onclick="closeSheet()">Fermer</button>
+    </div>`);
+}
+async function removePhoto(id){
+  if(!confirm("Retirer cette photo ?")) return;
+  if(await act('setPhoto',{id, photo:null},"Photo retirée")) closeSheet();
 }
 async function delItem(id){
   const it=items.find(x=>x.id===id);
@@ -909,7 +1001,7 @@ async function delItem(id){
 function pickPhoto(id){
   const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
   inp.onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
-    toast("Photo en cours…"); try{ const data=await shrink(f,800,.7); await act('setPhoto',{id, photo:data},"Photo ajoutée"); }catch(err){ toast(err.message); } };
+    toast("Photo en cours…"); try{ const data=await shrink(f,800,.7); if(await act('setPhoto',{id, photo:data},"Photo ajoutée")) closeSheet(); }catch(err){ toast(err.message); } };
   inp.click();
 }
 function shrink(file,max,q){
@@ -924,23 +1016,44 @@ function shrink(file,max,q){
       img.src=r.result; };
     r.readAsDataURL(file); });
 }
+/* Je réponds : je viens / pas sûr / je ne viens pas. Ma réponse, je peux la changer ensuite. */
+let rsvpChoice = "oui";
 function addParticipant(){
+  const mine = myReply(); const p = mine ? participants.find(x=>x.id===mine.id) : null;
+  rsvpChoice = p ? (p.statut||'oui') : "oui";
+  const opt = (v,label,color) => `<button type="button" class="${rsvpChoice===v?'on':''}" aria-pressed="${rsvpChoice===v}" onclick="pickRsvp('${v}')"><span class="dotc" style="background:${color}"></span>${label}</button>`;
   openSheet(`
-    <h3>${ic('users')} Je viens</h3>
-    <p class="hint">Pour qu'on calcule les bonnes quantités.</p>
-    <div class="field"><label for="p-nom">Ton prénom</label><input id="p-nom" maxlength="40" value="${esc(me)}" placeholder="ex : Awa"></div>
-    <div class="field"><label for="p-acc">Personnes en plus que tu amènes</label><input id="p-acc" type="number" inputmode="numeric" value="0" min="0" max="50"></div>
+    <h3>${ic('users')} ${p?'Changer ma réponse':'Tu viens ?'}</h3>
+    <p class="hint">Ta réponse aide le groupe à prévoir les bonnes quantités.</p>
+    <div class="rsvp">${opt('oui','Je viens','#2b8a3e')}${opt('peutetre','Je ne suis pas sûr','#f59f00')}${opt('non','Je ne viens pas / pas disponible','#c92a2a')}</div>
+    <div class="field"><label for="p-nom">Ton prénom</label><input id="p-nom" maxlength="40" value="${esc(p?p.nom:me)}" ${p?'readonly':''} placeholder="ex : Awa"></div>
+    <div class="field" id="p-acc-f" style="${rsvpChoice==='oui'?'':'display:none'}"><label for="p-acc">Personnes en plus que tu amènes</label><input id="p-acc" type="number" inputmode="numeric" value="${p?p.accompagnants||0:0}" min="0" max="50"></div>
     <div class="sheet-btns">
       <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
       <button class="btn-primary" onclick="saveParticipant()">C'est noté</button>
     </div>`);
+}
+function pickRsvp(v){
+  rsvpChoice=v;
+  document.querySelectorAll('.rsvp button').forEach(b=>{ const on=b.getAttribute('onclick').includes(`'${v}'`); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  $('p-acc-f').style.display = v==='oui' ? '' : 'none';
 }
 async function saveParticipant(){
   const nom=$('p-nom').value.trim();
   const accompagnants=Math.max(0,Math.min(50,parseInt($('p-acc').value,10)||0));
   if(!nom){ toast("Écris ton prénom"); return; }
   if(!me){ me=nom; lsSet('djocho_me',me); }
-  if(await act('addParticipant',{nom, accompagnants},"Bienvenue "+nom)) closeSheet();
+  const msg = rsvpChoice==='oui' ? "Super, à bientôt "+nom : "Réponse enregistrée";
+  const mine = myReply();
+  if(mine){
+    if(await act('setStatut',{id:mine.id, token:mine.token, statut:rsvpChoice, accompagnants}, msg)) closeSheet();
+    return;
+  }
+  try{
+    const r = await call(API, {action:'addParticipant', e:SLUG, nom, accompagnants, statut:rsvpChoice}, codeHdr());
+    if(r.participant) lsSet('djocho_p_'+SLUG, JSON.stringify(r.participant));
+    toast(msg, true); closeSheet(); await sync(true);
+  }catch(err){ if(err.needCode) return showGate(err.message); toast(err.message); }
 }
 /* Retirer quelqu'un (organisateur seulement). En changeant le code en même temps,
    la personne retirée ne peut plus ouvrir la liste, même avec le lien. */
@@ -1025,7 +1138,7 @@ function payPanel(){
   const part = Number(ev.pay_part)||0;
   let host = ""; try{ host = ev.pay_link ? new URL(ev.pay_link).hostname.replace(/^www\./,"") : ""; }catch(e){}
   const paidNames = new Set(payments.map(p=>p.nom.trim().toLowerCase()));
-  const waiting = participants.filter(p=>!paidNames.has(p.nom.trim().toLowerCase()));
+  const waiting = participants.filter(p=>(p.statut||'oui')==='oui' && !paidNames.has(p.nom.trim().toLowerCase()));
   let h = `<div class="panel"><div class="panel-head">${ic('wallet')}<h2>Cotisation${ev.pay_label?` · ${esc(ev.pay_label)}`:""}</h2></div><div class="pay">
     <div class="pay-total"><b>${money(total)} €</b><span>reçus · ${payments.length} paiement${payments.length>1?'s':''}${part?` · ${money(part)} € par personne`:""}</span></div>`;
   if(ev.pay_link){

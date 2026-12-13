@@ -64,6 +64,13 @@ export function checkPassword(pw, stored) {
 const COOKIE = "djocho_session";
 const DAYS = 30;
 const sha = (t) => crypto.createHash("sha256").update(t).digest("hex");
+// Jeton secret d'un invité (pour changer sa propre réponse) : la base ne garde que son empreinte.
+export const newToken = () => crypto.randomBytes(24).toString("base64url");
+export const tokenHash = (t) => sha(String(t));
+export function sameHash(a, b) {
+  const x = Buffer.from(String(a || "")), y = Buffer.from(String(b || ""));
+  return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
+}
 
 export async function createSession(sql, res, userId) {
   const token = crypto.randomBytes(32).toString("base64url");

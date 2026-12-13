@@ -169,11 +169,14 @@ export const TYPES = {
     lieu: "Quelle plage ?", lieuPh: "ex : nom de la plage",
     rdvPh: "ex : parking de la plage",
     details: [],
-    cats: ["BOISSONS", "À MANGER", "MATÉRIEL", "JEUX"],
+    cats: ["BOISSONS", "À MANGER", "DESSERT", "MATÉRIEL", "JEUX"],
     suggest: [
-      ["BOISSONS", "Eau", ""], ["BOISSONS", "Glacière", ""],
-      ["À MANGER", "Sandwichs", ""], ["À MANGER", "Fruits", ""],
+      ["BOISSONS", "Eau", ""], ["BOISSONS", "Jus et sodas", ""],
+      ["À MANGER", "Sandwichs", ""], ["À MANGER", "Salade composée", ""],
+      ["DESSERT", "Fruits frais", ""], ["DESSERT", "Gâteau ou biscuits", ""],
       ["MATÉRIEL", "Parasol", ""], ["MATÉRIEL", "Serviettes", "chacun"], ["MATÉRIEL", "Crème solaire", ""],
+      ["MATÉRIEL", "Glacière", ""], ["MATÉRIEL", "Natte ou moquette", ""], ["MATÉRIEL", "Enceinte", ""],
+      ["MATÉRIEL", "Barbecue portable", ""], ["MATÉRIEL", "Marmite", ""], ["MATÉRIEL", "Couteau et planche", ""], ["MATÉRIEL", "Panier", ""],
       ["JEUX", "Ballon", ""], ["JEUX", "Raquettes", ""], ["JEUX", "Jeu de cartes", ""],
     ],
   },
@@ -183,10 +186,12 @@ export const TYPES = {
     lieu: "Quel terrain ?", lieuPh: "ex : city-stade ou salle, adresse",
     rdvPh: "ex : devant le terrain",
     details: [{ k: "sport", label: "Sport", ph: "ex : foot, basket" }],
-    cats: ["MATÉRIEL", "EAU", "ÉQUIPES"],
+    cats: ["ÉQUIPES", "SÉANCES", "MATÉRIEL", "EAU"],
     suggest: [
-      ["MATÉRIEL", "Ballon", ""], ["MATÉRIEL", "Chasubles", ""], ["MATÉRIEL", "Plots", ""],
-      ["EAU", "Bouteilles d'eau", ""], ["ÉQUIPES", "Faire les équipes", ""],
+      ["ÉQUIPES", "Équipe 1", ""], ["ÉQUIPES", "Équipe 2", ""],
+      ["SÉANCES", "Échauffement", ""], ["SÉANCES", "Match", ""],
+      ["MATÉRIEL", "Ballon", ""], ["MATÉRIEL", "Chasubles", "1 par joueur"], ["MATÉRIEL", "Plots", ""],
+      ["EAU", "Bouteilles d'eau", "1 par joueur"], ["EAU", "Gourdes", ""],
     ],
   },
   activite: {
@@ -230,11 +235,16 @@ export const TYPES = {
       { k: "logement", label: "Logement", ph: "ex : gîte, hôtel, Airbnb" },
       { k: "retour", label: "Retour", ph: "ex : dimanche 18h" },
     ],
-    cats: ["TRANSPORT", "HÉBERGEMENT", "À MANGER", "AFFAIRES"],
+    cats: ["TRANSPORT", "HÉBERGEMENT", "À MANGER", "PROGRAMME", "AFFAIRES"],
+    // Au week-end, « À MANGER » parle d'un repas (où, quand, qui paie), pas d'un plat à apporter.
+    catmeta: {
+      "À MANGER": { fields: ["heure", "adresse"], note: "ex : resto de l'hôtel, qui paie…", qty: "ex : pour 6", link: "Lien du restaurant (optionnel)", adresse: "Où on mange" },
+    },
     suggest: [
       ["TRANSPORT", "Billets de train ou covoiturage", ""],
       ["HÉBERGEMENT", "Réserver le logement", ""], ["HÉBERGEMENT", "Draps et serviettes ?", ""],
       ["À MANGER", "Courses du premier soir", ""], ["À MANGER", "Petit-déjeuner", ""],
+      ["PROGRAMME", "Activité du samedi", ""], ["PROGRAMME", "Visite du dimanche", ""],
       ["AFFAIRES", "Pièce d'identité", "chacun"], ["AFFAIRES", "Chargeurs", "chacun"], ["AFFAIRES", "Trousse de toilette", "chacun"],
     ],
   },
@@ -249,8 +259,42 @@ export const TYPES = {
   },
 };
 
+// Réglages de chaque rubrique : les champs en plus (heure, adresse, transport, joueurs),
+// les exemples affichés et le nom du lien. Un type peut les remplacer avec « catmeta ».
+// Toutes les lignes ont en plus : nom, quantité, détails, photo et lien.
+const MANGER = { note: "ex : fait maison, halal, sans porc, végétarien…", qty: "ex : 2 paquets" };
+const PLANNING = { fields: ["heure", "adresse"], note: "ex : on se retrouve devant l'entrée", qty: "", adresse: "Lieu (adresse ou position)", heureLabel: "Heure", link: "Lien (optionnel)" };
+export const CAT_META = {
+  "BOISSONS": { note: "ex : gazeuse, plate, sans sucre, marque…", qty: "ex : 6 bouteilles" },
+  "BOISSON": { note: "ex : gazeuse, plate, sans sucre, marque…", qty: "ex : 6 bouteilles" },
+  "EAU": { note: "ex : bouteilles ou gourdes", qty: "ex : 6 bouteilles, 3 gourdes" },
+  "SALÉ": MANGER, "À MANGER": MANGER, "EN-CAS": MANGER, "GRIGNOTAGE": MANGER, "GOÛTER": MANGER,
+  "DESSERT": { note: "ex : tarte aux pommes, gâteau au chocolat, glace…", qty: "ex : 1 grand" },
+  "DESSERTS": { note: "ex : tarte aux pommes, gâteau au chocolat, glace…", qty: "ex : 1 grand" },
+  "GÂTEAU": { note: "ex : chocolat, fraisier, nombre de parts…", qty: "ex : 1" },
+  "FRUITS": { note: "ex : pastèque, mangue, raisin…", qty: "ex : 1 kg" },
+  "VIANDE ET GRILLADES": { note: "ex : poulet, merguez, saucisses, bœuf, brochettes…", qty: "ex : 2 kg" },
+  "CHARCUTERIE ET VIANDE": { note: "ex : jambon, viande séchée, poulet fumé…", qty: "ex : 1 kg" },
+  "ACCOMPAGNEMENT": { note: "ex : riz, salade, frites, pain…", qty: "ex : 1 saladier" },
+  "FROMAGE": { note: "ex : nature, fumé, au poivre…", qty: "ex : 1 kg" },
+  "MATÉRIEL": { note: "ex : barbecue, marmite, couteau, enceinte, natte, panier, ballon…", qty: "ex : 2" },
+  "ÉQUIPEMENT": { note: "ex : taille, marque…", qty: "ex : 1 par personne" },
+  "JEUX": { note: "ex : UNO, Monopoly, ballon, raquettes…", qty: "ex : 1" },
+  "FILMS": { note: "ex : titre du film", qty: "", link: "Lien du film (Netflix, YouTube…)" },
+  "DODO": { fields: ["heure", "adresse"], note: "ex : nom de l'hôtel, qui dort où…", qty: "", heureLabel: "Heure du coucher ou d'arrivée", adresse: "Adresse et ville (si hôtel)", link: "Lien de l'hôtel (optionnel)" },
+  "HÉBERGEMENT": { fields: ["heure", "adresse"], note: "ex : nom de l'hébergeur, nombre de chambres…", qty: "", heureLabel: "Heure d'arrivée", adresse: "Adresse et ville", link: "Lien de l'hôtel ou du logement" },
+  "TRANSPORT": { fields: ["mode", "heure", "adresse"], note: "ex : RER B direction Massy, 3 places libres…", qty: "", heureLabel: "Heure de départ", adresse: "Point de départ", link: "Lien : itinéraire, billet, taxi / VTC…" },
+  "BILLETS": { note: "ex : qui achète, pour combien de personnes", qty: "ex : 7 places", link: "Lien des billets achetés" },
+  "RÉSERVATION": { fields: ["heure"], note: "ex : au nom de qui, pour combien", qty: "ex : 8 personnes", heureLabel: "Heure de la réservation", link: "Lien de la réservation" },
+  "ÉQUIPES": { fields: ["membres"], note: "ex : couleur du maillot", qty: "", link: "Lien (optionnel)", photo: "Logo ou photo de l'équipe" },
+  "SÉANCES": PLANNING, "PROGRAMME": PLANNING, "À PRÉVOIR": PLANNING, "À FAIRE": PLANNING, "APRÈS LA SÉANCE": PLANNING,
+};
+export const DEFAULT_META = { note: "ex : marque, taille, précisions…", qty: "ex : 2", link: "Lien (optionnel)" };
+export const metaOf = (type, cat) => ((TYPES[type] && TYPES[type].catmeta && TYPES[type].catmeta[cat]) || CAT_META[cat] || DEFAULT_META);
+
 // Ce qu'on envoie au site (sans les suggestions, inutiles côté navigateur).
 export const publicTypes = () =>
   Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, {
     ic: t.ic, label: t.label, lieu: t.lieu, lieuPh: t.lieuPh, rdvPh: t.rdvPh, details: t.details, cats: t.cats,
+    meta: Object.fromEntries(t.cats.map((c) => [c, metaOf(k, c)])),
   }]));
