@@ -1,6 +1,6 @@
 // Comptes organisateurs : inscription, connexion, déconnexion, « qui suis-je ».
 import { route, defaultSql, Bad, text, jsonBody, hashPassword, checkPassword,
-         createSession, currentUser, endSession } from "./_lib.js";
+         createSession, currentUser, endSession, clientIp } from "./_lib.js";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const cleanEmail = (v) => {
@@ -22,7 +22,13 @@ export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "méthode non autorisée" });
   const b = jsonBody(req);
 
+  const ip = clientIp(req);
+  // Anti-robots : 10 comptes par heure et par appareil au maximum.
   if (b.action === "signup") {
+    const sp = await sql`select count(*)::int as n from app_login_fail
+                         where email = ${"signup:" + ip} and at > now() - interval '1 hour'`;
+    if (sp[0].n >= 10) throw new Bad("trop de comptes créés, réessaie plus tard", 429);
+    await sql`insert into app_login_fail (email) values (${"signup:" + ip})`;
     const name = text(b.name, 40, "Prénom", true);
     const email = cleanEmail(b.email);
     const pass = hashPassword(password(b.password));
@@ -38,14 +44,18 @@ export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
     const pw = typeof b.password === "string" ? b.password.slice(0, 200) : "";
     const fails = await sql`select count(*)::int as n from app_login_fail
                             where email = ${email} and at > now() - interval '15 minutes'`;
-    if (fails[0].n >= 8) throw new Bad("trop d'essais, réessaie dans 15 minutes", 429);
+    const ipf = await sql`select count(*)::int as n from app_login_fail
+                          where email = ${"ip:" + ip} and at > now() - interval '15 minutes'`;
+    if (fails[0].n >= 8 || ipf[0].n >= 30) throw new Bad("trop d'essais, réessaie dans 15 minutes", 429);
     const r = await sql`select id, name, pass from app_users where email = ${email}`;
     if (!r[0] || !checkPassword(pw, r[0].pass)) {
-      await sql`insert into app_login_fail (email) values (${email})`;
+      await sql.transaction([sql`insert into app_login_fail (email) values (${email})`,
+                             sql`insert into app_login_fail (email) values (${"ip:" + ip})`]);
       throw new Bad("email ou mot de passe incorrect", 401);
     }
     await sql`delete from app_login_fail where email = ${email}`;
     await sql`delete from app_sessions where expires_at < now()`;
+    await sql`delete from app_login_fail where at < now() - interval '1 day'`;
     await createSession(sql, res, r[0].id);
     return res.status(200).json({ user: { name: r[0].name, email } });
   }
