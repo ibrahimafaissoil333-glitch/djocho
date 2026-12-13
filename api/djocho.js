@@ -76,6 +76,9 @@ async function snapshot(sql, ev, user) {
   return { rev, items, participants: people, payments, event };
 }
 
+// Renvoie toujours un objet { q, out } : la requête n'est PAS lancée ici. Elle part ensuite
+// dans la même transaction que le compteur de version (rev), en une seule fois.
+// (Renvoyer la requête seule depuis une fonction async la lancerait tout de suite.)
 async function write(sql, ev, b, isOwner) {
   const E = ev.id;
   switch (b.action) {
@@ -84,12 +87,12 @@ async function write(sql, ev, b, isOwner) {
       const nom = text(b.nom, 120, "Nom", true);
       const n = await sql`select count(*)::int as n from event_items where event_id = ${E}`;
       if (n[0].n >= 500) throw new Bad("liste pleine (500 lignes max)");
-      return sql`insert into event_items (event_id, categorie, nom) values (${E}, ${b.categorie}, ${nom})`;
+      return { q: sql`insert into event_items (event_id, categorie, nom) values (${E}, ${b.categorie}, ${nom})` };
     }
     case "toggleItem": {
       const by = b.valide ? text(b.by, 40, "Prénom", true) : "";
-      return sql`update event_items set valide = ${!!b.valide}, checked_by = ${by}, updated_at = now()
-                 where id = ${uuid(b.id)} and event_id = ${E}`;
+      return { q: sql`update event_items set valide = ${!!b.valide}, checked_by = ${by}, updated_at = now()
+                 where id = ${uuid(b.id)} and event_id = ${E}` };
     }
     case "updateItem": {
       const montant = Math.round((Number(b.montant) || 0) * 100) / 100;
@@ -98,19 +101,19 @@ async function write(sql, ev, b, isOwner) {
       const lien = payLink(b.lien);
       const mode = b.mode || "";
       if (!MODES.includes(mode)) throw new Bad("type de transport inconnu");
-      return sql`update event_items set nom = ${text(b.nom, 120, "Nom", true)},
+      return { q: sql`update event_items set nom = ${text(b.nom, 120, "Nom", true)},
                    quantite = ${text(b.quantite, 60, "Quantité")}, montant = ${montant}, lien = ${lien},
                    note = ${text(b.note, 200, "Détails")}, heure = ${text(b.heure, 30, "Heure")},
                    adresse = ${adresse(b.adresse)}, mode = ${mode}, membres = ${membres(b.membres)},
                    updated_at = now()
-                 where id = ${uuid(b.id)} and event_id = ${E}`;
+                 where id = ${uuid(b.id)} and event_id = ${E}` };
     }
     case "deleteItem":
-      return sql`delete from event_items where id = ${uuid(b.id)} and event_id = ${E}`;
+      return { q: sql`delete from event_items where id = ${uuid(b.id)} and event_id = ${E}` };
     case "setPhoto":
       // photo à null = retirer la photo
-      return sql`update event_items set photo = ${b.photo === null ? null : image(b.photo, 400000)}, updated_at = now()
-                 where id = ${uuid(b.id)} and event_id = ${E}`;
+      return { q: sql`update event_items set photo = ${b.photo === null ? null : image(b.photo, 400000)}, updated_at = now()
+                 where id = ${uuid(b.id)} and event_id = ${E}` };
     case "addParticipant": {
       // Chacun répond « je viens », « pas sûr » ou « je ne viens pas ». Il reçoit un jeton secret
       // (gardé sur son téléphone) qui lui permet, à lui seul, de changer sa réponse plus tard.
@@ -132,13 +135,13 @@ async function write(sql, ev, b, isOwner) {
         const r = await sql`select secret_hash from event_participants where id = ${id} and event_id = ${E}`;
         if (!r[0] || !sameHash(r[0].secret_hash, tokenHash(b.token))) throw new Bad("tu ne peux changer que ta propre réponse", 403);
       }
-      return sql`update event_participants set statut = ${statut}, accompagnants = ${acc}
-                 where id = ${id} and event_id = ${E}`;
+      return { q: sql`update event_participants set statut = ${statut}, accompagnants = ${acc}
+                 where id = ${id} and event_id = ${E}` };
     }
     case "deleteParticipant":
       // Retirer quelqu'un de la sortie : réservé à l'organisateur.
       if (!isOwner) throw new Bad("seul l'organisateur peut retirer quelqu'un", 403);
-      return sql`delete from event_participants where id = ${uuid(b.id)} and event_id = ${E}`;
+      return { q: sql`delete from event_participants where id = ${uuid(b.id)} and event_id = ${E}` };
     // Cotisation : seul l'organisateur confirme qu'il a reçu l'argent.
     case "addPayment": {
       if (!isOwner) throw new Bad("seul l'organisateur peut confirmer un paiement", 403);
@@ -147,11 +150,11 @@ async function write(sql, ev, b, isOwner) {
       if (!(montant > 0)) throw new Bad("indique le montant reçu");
       const n = await sql`select count(*)::int as n from event_payments where event_id = ${E}`;
       if (n[0].n >= 500) throw new Bad("trop de paiements (500 max)");
-      return sql`insert into event_payments (event_id, nom, montant) values (${E}, ${nom}, ${montant})`;
+      return { q: sql`insert into event_payments (event_id, nom, montant) values (${E}, ${nom}, ${montant})` };
     }
     case "deletePayment":
       if (!isOwner) throw new Bad("seul l'organisateur peut modifier la cotisation", 403);
-      return sql`delete from event_payments where id = ${uuid(b.id)} and event_id = ${E}`;
+      return { q: sql`delete from event_payments where id = ${uuid(b.id)} and event_id = ${E}` };
     default:
       throw new Bad("action inconnue");
   }
@@ -176,10 +179,9 @@ export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
     const b = jsonBody(req);
     const ev = await findEvent(sql, b.e);
     const user = await checkAccess(sql, req, ev);
-    const w = await write(sql, ev, b, !!user && user.id === ev.owner_id);
-    const q = w && w.q ? w.q : w;
+    const { q, out } = await write(sql, ev, b, !!user && user.id === ev.owner_id);
     await sql.transaction([q, sql`update events set rev = rev + 1 where id = ${ev.id}`]);
-    return res.status(200).json(Object.assign({ ok: true }, (w && w.out) || {}));
+    return res.status(200).json(Object.assign({ ok: true }, out || {}));
   }
   res.setHeader("allow", "GET, POST");
   return res.status(405).json({ error: "méthode non autorisée" });
