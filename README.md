@@ -1,56 +1,63 @@
-# DJOCHO — la liste partagée du groupe
+# DJOCHO — la liste partagée de vos sorties
 
-Application web pour organiser une sortie entre amis ou en famille (pique-nique, randonnée, barbecue…).
-L'organisateur crée un compte et sa sortie, puis partage son lien unique sur WhatsApp.
-Chacun ouvre le lien et indique ce qu'il apporte ; la liste se met à jour chez tout le monde.
+**Site en ligne : [djocho.vercel.app](https://djocho.vercel.app)**
+
+Djocho est un site pour organiser une sortie entre amis ou en famille : pique-nique, randonnée, cinéma,
+plage, anniversaire, week-end… L'organisateur crée la sortie et partage le lien sur WhatsApp ;
+chacun dit s'il vient et ce qu'il apporte, et la liste se met à jour sur tous les téléphones.
+
+Le projet est né d'une vraie question entre amis : **qui apporte quoi ?**
 
 ## Fonctionnalités
 
-- **Comptes organisateurs** : création de compte et connexion (email + mot de passe)
-- **Plusieurs sorties par compte**, chacune avec **son lien unique** (`/e/XXXXXXXXXX`)
-- **Partage en un clic** sur WhatsApp, ou copie du lien
-- **Invités sans compte** : avec le lien, chacun ajoute ce qu'il apporte
-- **Sorties cloisonnées** : on ne voit que la sortie dont on a le lien ; un autre organisateur ne voit jamais vos sorties
-- **6 catégories** : viande et grillades, dessert, cotisation, accompagnement, boisson, matériel
-- **Cocher** ce qui est réglé (avec le prénom), **cagnotte**, **photos**, **participants**
-- **Jauge « prêt à X % »** et compte à rebours ; synchronisation automatique toutes les 3 secondes
+- **16 types de sorties** (pique-nique, barbecue, randonnée, cinéma, restaurant, buffet, anniversaire,
+  soirée, soirée pyjama, raclette, plage, sport, activité, concert, week-end, autre), chacun avec
+  ses rubriques et une liste proposée à la création
+- **Rendez-vous** : lieu, point de rencontre, heure, bouton d'itinéraire (Google Maps)
+- **Réponses des invités** : « je viens », « je ne suis pas sûr », « je ne viens pas »
+- **Lignes détaillées selon la rubrique** : quantité, détails, heure, adresse ou lien de position,
+  type de transport, joueurs d'une équipe, photo, lien (billets, réservation, hôtel…)
+- **Cotisation** : lien de paiement de l'organisateur, montant par personne, l'organisateur confirme
+  qui a payé (le site ne touche jamais à l'argent)
+- **Partage sur WhatsApp** du lien et, séparément, du code d'accès
+- **Synchronisation** automatique toutes les 3 secondes entre les téléphones
 
 ## Technologies
 
 | Partie | Outil |
 |---|---|
 | Interface | HTML, CSS, JavaScript (sans framework) |
-| API | Fonctions serveur Vercel en Node.js (`api/`) |
-| Base de données | PostgreSQL sur Neon (`@neondatabase/serverless`) |
-| Hébergement | Vercel |
-
-## Architecture
+| Serveur | Fonctions Node.js (`api/`) hébergées sur Vercel |
+| Base de données | PostgreSQL (Neon) |
 
 ```
-Navigateur ──fetch──> /api/auth    (comptes)
-                      /api/events  (mes sorties : créer, modifier, supprimer)
-                      /api/djocho  (la liste d'une sortie, par son lien)
-                           └──SQL──> PostgreSQL (Neon)
+Navigateur ──fetch──> /api/auth    (comptes organisateurs)
+                      /api/events  (mes sorties : créer, modifier, cotisation, code d'accès)
+                      /api/djocho  (la liste d'une sortie, par son lien et son code)
+                      /api/types   (les types de sorties et leurs rubriques)
+                           └──SQL──> PostgreSQL
 ```
 
 ## Sécurité
 
-- Mots de passe stockés sous forme d'empreinte **scrypt** (jamais en clair).
-- Session dans un cookie **HttpOnly, Secure, SameSite=Lax** ; la base ne garde que l'empreinte SHA-256 du jeton.
-- Limite de **8 essais de connexion** par 15 minutes et par email.
-- Toutes les requêtes sur une sortie sont filtrées par son identifiant ; un organisateur ne peut
-  modifier ou supprimer que ses propres sorties.
-- Liens de sortie aléatoires (10 caractères), requêtes SQL paramétrées, données validées côté
-  serveur et contraintes dans la base (`schema.sql`), texte échappé à l'affichage.
-- Les écritures n'acceptent que du JSON du même site (protection contre les requêtes d'autres sites).
+- Chaque sortie a **un lien aléatoire et un code d'accès à 6 chiffres** : sans le code, la liste reste fermée.
+  Trop d'essais ratés bloquent les tentatives pendant 15 minutes. Seul l'organisateur voit et change le code.
+- Mots de passe stockés sous forme d'empreinte **scrypt**, jamais en clair ; connexion à temps de réponse constant.
+- Session dans un cookie **HttpOnly, Secure, SameSite=Lax** ; la base ne garde que l'empreinte du jeton.
+- Limites anti-abus : essais de connexion, créations de comptes, lignes, participants et photos par sortie.
+- Requêtes SQL paramétrées, données validées côté serveur et contraintes dans la base (`schema.sql`),
+  texte échappé à l'affichage, liens acceptés en `https://` uniquement.
+- Écritures en JSON du même site seulement ; en-têtes de sécurité (CSP, HSTS, X-Frame-Options…) dans `vercel.json`.
+- Aucun secret dans le code : l'adresse de la base est lue dans une variable d'environnement.
 
 ## Installer sa propre version
 
-1. Créer une base PostgreSQL (par exemple sur Neon) et y exécuter `schema.sql`.
+1. Créer une base PostgreSQL et y exécuter `schema.sql`.
 2. Importer ce dépôt dans Vercel.
 3. Ajouter la variable d'environnement `DATABASE_URL` (l'adresse de connexion de la base).
-4. Déployer : Vercel publie la page et la fonction `/api/djocho`.
+4. Déployer.
 
 ## Auteur
 
-Faissoil Ibrahima — [portfolio](https://portfolio-faissoil-ibrahima.netlify.app) · [GitHub](https://github.com/ibrahimafaissoil333-glitch)
+Faissoil Ibrahima — étudiant en DWWM (Développeur Web et Web Mobile), en recherche d'alternance.
+[Portfolio](https://portfolio-faissoil-ibrahima.netlify.app) · [GitHub](https://github.com/ibrahimafaissoil333-glitch)
