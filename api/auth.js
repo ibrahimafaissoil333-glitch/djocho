@@ -1,4 +1,5 @@
 // Comptes organisateurs : inscription, connexion, déconnexion, « qui suis-je ».
+import crypto from "node:crypto";
 import { route, defaultSql, Bad, text, jsonBody, hashPassword, checkPassword,
          createSession, currentUser, endSession, clientIp } from "./_lib.js";
 
@@ -13,6 +14,9 @@ const password = (v) => {
   if (v.length > 200) throw new Bad("mot de passe trop long");
   return v;
 };
+
+// Empreinte factice (mot de passe aléatoire jamais utilisé), pour un temps de réponse constant.
+const DUMMY = hashPassword(crypto.randomBytes(18).toString("base64"));
 
 export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
   if (req.method === "GET") {
@@ -48,7 +52,9 @@ export const makeHandler = (getSql) => route(getSql, async (sql, req, res) => {
                           where email = ${"ip:" + ip} and at > now() - interval '15 minutes'`;
     if (fails[0].n >= 8 || ipf[0].n >= 30) throw new Bad("trop d'essais, réessaie dans 15 minutes", 429);
     const r = await sql`select id, name, pass from app_users where email = ${email}`;
-    if (!r[0] || !checkPassword(pw, r[0].pass)) {
+    // Même temps de réponse que l'email existe ou non : on vérifie toujours un mot de passe.
+    const ok = checkPassword(pw, r[0] ? r[0].pass : DUMMY);
+    if (!r[0] || !ok) {
       await sql.transaction([sql`insert into app_login_fail (email) values (${email})`,
                              sql`insert into app_login_fail (email) values (${"ip:" + ip})`]);
       throw new Bad("email ou mot de passe incorrect", 401);

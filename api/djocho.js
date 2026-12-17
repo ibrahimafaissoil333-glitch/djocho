@@ -51,7 +51,10 @@ async function checkAccess(sql, req, ev) {
   if (f[0].moi >= 10 || f[0].tous >= 100) throw new Bad("trop d'essais, réessaie dans 15 minutes", 429);
   if (!code) throw Object.assign(new Bad("code d'accès requis", 403), { needCode: true });
   if (!sameCode(code, ev.access_code)) {
-    await sql`insert into event_code_fail (event_id, ip) values (${ev.id}, ${ip})`;
+    await sql.transaction([
+      sql`insert into event_code_fail (event_id, ip) values (${ev.id}, ${ip})`,
+      sql`delete from event_code_fail where at < now() - interval '1 day'`,
+    ]);
     throw Object.assign(new Bad("code d'accès incorrect", 403), { needCode: true });
   }
   return user;
@@ -110,10 +113,15 @@ async function write(sql, ev, b, isOwner) {
     }
     case "deleteItem":
       return { q: sql`delete from event_items where id = ${uuid(b.id)} and event_id = ${E}` };
-    case "setPhoto":
-      // photo à null = retirer la photo
+    case "setPhoto": {
+      // photo à null = retirer la photo ; 150 photos au maximum par sortie
+      if (b.photo !== null) {
+        const n = await sql`select count(*)::int as n from event_items where event_id = ${E} and photo is not null and id <> ${uuid(b.id)}`;
+        if (n[0].n >= 150) throw new Bad("trop de photos dans cette sortie (150 max)");
+      }
       return { q: sql`update event_items set photo = ${b.photo === null ? null : image(b.photo, 400000)}, updated_at = now()
                  where id = ${uuid(b.id)} and event_id = ${E}` };
+    }
     case "addParticipant": {
       // Chacun répond « je viens », « pas sûr » ou « je ne viens pas ». Il reçoit un jeton secret
       // (gardé sur son téléphone) qui lui permet, à lui seul, de changer sa réponse plus tard.
