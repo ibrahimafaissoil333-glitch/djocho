@@ -50,6 +50,11 @@ Navigateur ──fetch──> /api/auth    (comptes organisateurs)
 - Écritures en JSON du même site seulement ; en-têtes de sécurité (CSP, HSTS, X-Frame-Options…) dans `vercel.json`.
 - Aucun secret dans le code : l'adresse de la base est lue dans une variable d'environnement.
 
+## Lancer le projet
+
+Le site est une page `index.html` et des fonctions serveur dans `api/`. Il suffit d'une base PostgreSQL
+et d'un compte Vercel (voir ci-dessous).
+
 ## Installer sa propre version
 
 1. Créer une base PostgreSQL et y exécuter `schema.sql`.
