@@ -355,6 +355,7 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
 <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
 <symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 4v5M5 4v5M4 9v11M20 4c-1.5 1.5-1.5 4.5 0 6v10"/></symbol>
 <symbol id="i-party" viewBox="0 0 24 24"><path d="M4 20l5-14 9 9z"/><path d="M14 4l1 2M19 5l-2 2M20 10l-2-.5M12 2v2"/></symbol>
@@ -636,6 +637,7 @@ async function creerSortie(){
       details:v.details, suggest:$('f-s').checked});
     closeSheet(); toast("Sortie créée", true);
     lsSet('djocho_code_'+r.slug, r.code);
+    try{ sessionStorage.setItem('djocho_new_'+r.slug, '1'); }catch(e){}
     location.href="/e/"+r.slug;
   }catch(e){ toast(e.message); }
 }
@@ -694,6 +696,8 @@ async function sync(force){
       items=b.items; participants=b.participants; payments=b.payments||[]; ev=b.event; rev=b.rev;
       document.title = ev.titre + " — DJOCHO";
       ready=true; render(); loadMedia();
+      let isNew = false; try{ isNew = sessionStorage.getItem('djocho_new_'+SLUG)==='1'; if(isNew) sessionStorage.removeItem('djocho_new_'+SLUG); }catch(e){}
+      if(isNew && ev.is_owner && ev.access_code) showReady();
     }
     setStatus(true);
   }catch(err){
@@ -788,7 +792,10 @@ function render(){
   <div class="top"><div class="top-inner">
     <div class="top-nav">
       ${ev.is_owner?`<a class="linkbtn" style="text-decoration:none" href="/">${ic('back','sm')} Mes sorties</a>`:`<span></span>`}
-      <button class="linkbtn" style="background:#25d366" onclick="shareText(linkMsg(ev.titre,SLUG))">${ic('share','sm')} Partager le lien</button>
+      <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="linkbtn" onclick="downloadBilan()">${ic('download','sm')} Bilan PDF</button>
+        <button class="linkbtn" style="background:#25d366" onclick="shareText(linkMsg(ev.titre,SLUG))">${ic('share','sm')} Partager le lien</button>
+      </span>
     </div>
     <div class="brand-row">
       <div class="logo-box">${logo}</div>
@@ -800,7 +807,7 @@ function render(){
     </div>
     <div class="event-line">
       ${evLine.join("")}
-      ${ev.is_owner&&ev.access_code?`<span class="owner-code">Code d'accès : ${esc(ev.access_code)}</span>`:""}
+      ${ev.is_owner&&ev.access_code?`<span class="owner-code">Code d'accès : ${esc(ev.access_code)}</span><button class="edit-ev" style="margin-left:0" onclick="changeCodeHere()">${ic('shield')} Changer le code</button>`:""}
       ${ev.is_owner?`<button class="edit-ev" onclick="editEvent()">${ic('pencil')} Modifier l'événement</button>`:""}
     </div>
     <div class="gauge">
@@ -1225,6 +1232,202 @@ function saveIdentity(){
   const v=$('id-nom').value.trim();
   if(!v){ toast("Écris ton prénom"); return; }
   me=v.slice(0,40); lsSet('djocho_me',me); closeSheet(); toast("Salut "+me, true);
+}
+
+/* ============================================================
+   BILAN PDF — fabriqué dans le téléphone, rien n'est envoyé ailleurs.
+   Le code d'accès n'y figure jamais (le bilan peut être transféré).
+============================================================ */
+const PDF_MAP = {"€":0x80,"‚":0x82,"„":0x84,"…":0x85,"‘":0x91,"’":0x92,"“":0x93,"”":0x94,"•":0x95,"–":0x96,"—":0x97,"Œ":0x8C,"œ":0x9C,"Ÿ":0x9F};
+function pdfStr(s){
+  let out = "";
+  for(const ch of String(s==null?"":s).normalize("NFC")){
+    const c = ch.codePointAt(0);
+    let b = c < 128 ? c : (c >= 0xA0 && c <= 0xFF ? c : PDF_MAP[ch]);
+    if(c === 0x202F || c === 0x2009 || c === 0xA0) b = 32;
+    if(b === undefined || b < 32) continue;              // émojis et caractères de contrôle : ignorés
+    out += (b === 0x28 || b === 0x29 || b === 0x5C) ? "\\" + String.fromCharCode(b) : String.fromCharCode(b);
+  }
+  return out;
+}
+function pdfCharW(ch, bold){
+  if(" ".includes(ch)) return .278;
+  if("il.,;:!|'ìíîï".includes(ch)) return .26;
+  if("fjrt()[]-/".includes(ch)) return .33;
+  if("mwMW".includes(ch)) return .85;
+  if(/[0-9]/.test(ch)) return .556;
+  if(ch !== ch.toLowerCase()) return bold ? .72 : .68;
+  return bold ? .58 : .54;
+}
+function makePdf(){
+  const W = 595, H = 842, M = 48, BOTTOM = 56, pages = [];
+  let cur, y;
+  const newPage = () => { cur = []; pages.push(cur); y = H - M; };
+  newPage();
+  const textW = (s, size, bold) => [...String(s)].reduce((w, ch) => w + pdfCharW(ch, bold), 0) * size;
+  function wrap(s, size, bold, maxW){
+    const lines = []; let line = "";
+    for(const para of String(s==null?"":s).split(/\n/)){
+      for(let word of para.split(/\s+/).filter(Boolean)){
+        while(textW(word, size, bold) > maxW){            // mot trop long (lien) : coupé
+          let i = 1; while(i < word.length && textW(word.slice(0, i + 1), size, bold) <= maxW) i++;
+          if(line){ lines.push(line); line = ""; }
+          lines.push(word.slice(0, i)); word = word.slice(i);
+        }
+        const t = line ? line + " " + word : word;
+        if(textW(t, size, bold) > maxW && line){ lines.push(line); line = word; } else line = t;
+      }
+      lines.push(line); line = "";
+    }
+    return lines;
+  }
+  const P = {
+    text(s, o = {}){
+      const size = o.size || 10.5, bold = !!o.bold, x = M + (o.indent || 0), col = o.color || "0.063 0.192 0.184";
+      for(const l of wrap(s, size, bold, W - M - x)){
+        if(y - size < BOTTOM) newPage();
+        y -= size * 1.25;
+        cur.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${col} rg ${x} ${y.toFixed(1)} Td (${pdfStr(l)}) Tj ET`);
+      }
+    },
+    space(n){ y -= n; },
+    band(title, right){
+      if(y - 40 < BOTTOM) newPage();
+      y -= 24;
+      cur.push(`0.039 0.439 0.459 rg ${M} ${y.toFixed(1)} ${W - 2 * M} 20 re f`);
+      cur.push(`BT /F2 11 Tf 1 1 1 rg ${M + 8} ${(y + 6).toFixed(1)} Td (${pdfStr(title)}) Tj ET`);
+      if(right) cur.push(`BT /F2 10 Tf 1 1 1 rg ${(W - M - 8 - textW(right, 10, true)).toFixed(1)} ${(y + 6.5).toFixed(1)} Td (${pdfStr(right)}) Tj ET`);
+      y -= 6;
+    },
+    rule(){
+      if(y - 12 < BOTTOM) newPage();
+      y -= 6; cur.push(`0.9 0.87 0.8 RG 0.6 w ${M} ${y.toFixed(1)} m ${W - M} ${y.toFixed(1)} l S`); y -= 4;
+    },
+    build(footer){
+      const objs = [];
+      const n = pages.length, pageIds = pages.map((_, i) => 5 + i * 2);
+      objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+      objs[2] = `<< /Type /Pages /Kids [${pageIds.map(i => i + " 0 R").join(" ")}] /Count ${n} >>`;
+      objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+      objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+      pages.forEach((ops, i) => {
+        const foot = `${footer} · page ${i + 1}/${n}`;
+        const stream = ops.concat(`BT /F1 8.5 Tf 0.42 0.5 0.49 rg ${M} 30 Td (${pdfStr(foot)}) Tj ET`).join("\n");
+        objs[5 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`;
+        objs[6 + i * 2] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+      });
+      let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const offs = [];
+      for(let i = 1; i < objs.length; i++){ offs[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+      const xref = out.length;
+      out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join("");
+      out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+      const bytes = new Uint8Array(out.length);
+      for(let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+      return new Blob([bytes], {type: "application/pdf"});
+    }
+  };
+  return P;
+}
+function downloadBilan(){
+  if(!ready){ toast("Patiente, la liste se charge"); return; }
+  try{
+    const P = makePdf(), t = TYPES[ev.type] || {details: []}, det = ev.details || {};
+    const muted = "0.42 0.5 0.49";
+    P.text("DJOCHO — bilan de la sortie", {size: 9, bold: true, color: "0.039 0.439 0.459"});
+    P.text(ev.titre || "Sortie", {size: 20, bold: true});
+    P.text(typeLabel(ev.type), {size: 11, color: muted});
+    P.space(6);
+    const infos = [];
+    if(ev.date_event) infos.push(["Date", fmtDate(ev.date_event)]);
+    if(ev.lieu) infos.push(["Lieu", ev.lieu]);
+    if(ev.rdv) infos.push(["Point de rencontre", ev.rdv]);
+    (t.details || []).forEach(f => { if(det[f.k]) infos.push([f.label, det[f.k]]); });
+    if(ev.infos) infos.push(["Message", ev.infos]);
+    infos.forEach(([k, v]) => P.text(`${k} : ${v}`));
+    const done = items.filter(i => i.valide).length;
+    P.text(`Préparation : ${readiness()} % (${done} sur ${items.length} lignes prises en charge)`, {bold: true});
+    P.space(4);
+
+    P.band("PARTICIPANTS", `${headcount()} pers.`);
+    if(!participants.length) P.text("Personne n'a encore répondu.", {color: muted});
+    [["oui", "Viennent"], ["peutetre", "Pas sûrs"], ["non", "Ne viennent pas"]].forEach(([st, label]) => {
+      const list = participants.filter(p => (p.statut || "oui") === st);
+      if(!list.length) return;
+      P.text(`${label} (${list.length}) : ` + list.map(p => p.nom + (p.accompagnants ? ` (+${p.accompagnants})` : "")).join(", "));
+    });
+
+    const payOn = ev.pay_label || ev.pay_link || Number(ev.pay_part) || payments.length;
+    if(payOn){
+      const total = payments.reduce((s, p) => s + (Number(p.montant) || 0), 0);
+      P.band("COTISATION" + (ev.pay_label ? " · " + ev.pay_label : ""), `${money(total)} € reçus`);
+      if(Number(ev.pay_part)) P.text(`Montant par personne : ${money(ev.pay_part)} €`);
+      if(ev.pay_link) P.text(`Lien de paiement : ${ev.pay_link}`);
+      if(payments.length) P.text("Ont payé : " + payments.map(p => `${p.nom} (${money(p.montant)} €)`).join(", "));
+      const paid = new Set(payments.map(p => p.nom.trim().toLowerCase()));
+      const wait = participants.filter(p => (p.statut || "oui") === "oui" && !paid.has(p.nom.trim().toLowerCase()));
+      if(wait.length) P.text("Pas encore payé : " + wait.map(p => p.nom).join(", "), {color: muted});
+    }
+
+    const own = ev.cats || [];
+    const cats = own.concat([...new Set(items.map(i => i.categorie))].filter(k => !own.includes(k)));
+    cats.forEach(cat => {
+      const list = items.filter(i => i.categorie === cat);
+      P.band(cat, `${list.filter(i => i.valide).length}/${list.length}`);
+      if(!list.length){ P.text("Rien pour l'instant.", {color: muted}); return; }
+      list.forEach((it, n) => {
+        if(n) P.rule();
+        P.text((it.valide ? "[fait] " : "[à prévoir] ") + it.nom + (it.quantite ? ` — ${it.quantite}` : ""), {bold: true});
+        const sub = [];
+        if(it.note) sub.push(["Détails", it.note]);
+        if(it.mode && MODES[it.mode]) sub.push(["Transport", MODES[it.mode]]);
+        if(it.heure) sub.push(["Heure", it.heure]);
+        if(it.adresse) sub.push([/^https:\/\//.test(it.adresse) ? "Position" : "Adresse", it.adresse]);
+        if(it.membres) sub.push(["Joueurs", it.membres]);
+        if(cat === "COTISATION" && Number(it.montant)) sub.push(["Montant", money(it.montant) + " €"]);
+        if(it.lien) sub.push(["Lien", it.lien]);
+        if(it.valide && it.checked_by) sub.push(["Pris en charge par", it.checked_by]);
+        if(it.has_photo) sub.push(["Photo", "voir dans Djocho"]);
+        sub.forEach(([k, v]) => P.text(`${k} : ${v}`, {indent: 12, size: 10}));
+      });
+    });
+
+    const now = new Date().toLocaleString("fr-FR", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"});
+    const blob = P.build(`Djocho · bilan créé le ${now}`);
+    const name = "Djocho-bilan-" + (ev.titre || "sortie").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + ".pdf";
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast("Bilan téléchargé", true);
+  }catch(e){ console.error(e); toast("Impossible de créer le bilan"); }
+}
+
+/* Juste après la création : proposer tout de suite d'envoyer le lien et le code. */
+function showReady(){
+  openSheet(`
+    <h3>${ic('sparkles')} Ta sortie est prête !</h3>
+    <p class="hint">Envoie le lien à ton groupe, puis le code d'accès à part. Sans le code, personne ne peut ouvrir la liste.</p>
+    <div class="code-box" style="margin:0 0 14px">Code d'accès : <b>${esc(ev.access_code||"")}</b></div>
+    <div class="sheet-btns" style="flex-direction:column">
+      <button class="btn-primary" style="background:#25d366" onclick="shareText(linkMsg(ev.titre,SLUG))">${ic('share','sm')} Envoyer le lien</button>
+      <button class="btn-primary" style="background:#128c7e" onclick="shareText(codeMsg(ev.titre, ev.access_code))">${ic('share','sm')} Envoyer le code</button>
+      <button class="btn-ghost" onclick="copy(eventUrl(SLUG))">${ic('copy','sm')} Copier le lien</button>
+      <button class="btn-ghost" onclick="closeSheet()">Plus tard</button>
+    </div>`);
+}
+/* Changer le code depuis la page de la sortie (organisateur). */
+async function changeCodeHere(){
+  if(!confirm("Créer un nouveau code ? L'ancien ne marchera plus : il faudra donner le nouveau à ton groupe.")) return;
+  try{
+    const r = await call("/api/events", {action: "newCode", id: ev.id});
+    await sync(true);
+    openSheet(`
+      <h3>${ic('check')} Nouveau code : ${esc(r.code)}</h3>
+      <p class="hint">L'ancien code ne marche plus. Envoie le nouveau aux personnes invitées.</p>
+      <div class="sheet-btns">
+        <button class="btn-ghost" onclick="closeSheet()">Plus tard</button>
+        <button class="btn-primary" style="background:#25d366" onclick="shareText(codeMsg(ev.titre, ev.access_code))">Envoyer le code</button>
+      </div>`);
+  }catch(e){ toast(e.message); }
 }
 
 /* ============================================================
