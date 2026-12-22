@@ -1,0 +1,6 @@
+# Fichiers du dépôt qui ne doivent pas être publiés sur le site
+schema.sql
+migrations
+README.md
+.gitignore
+package-lock.json
