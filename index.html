@@ -106,6 +106,7 @@ input,textarea{font-family:inherit; font-size:16px}
 .chip .plus{color:var(--muted); font-weight:700; font-size:12px}
 .chip .x{border:none; background:none; color:var(--muted); padding:0 2px; display:flex; align-items:center}
 .chip .x .ico{width:14px; height:14px}
+.chip .x{color:#c92a2a}
 .chip.add{background:var(--brand); color:#fff; cursor:pointer}
 .chip.add .av{background:rgba(255,255,255,.25)}
 .chip.add .av .ico{width:15px; height:15px; stroke-width:2.6}
@@ -173,6 +174,8 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 .ppl-group{padding:0 16px 6px; font-size:12px; font-weight:800; letter-spacing:.05em; color:var(--muted); text-transform:uppercase}
 .chip.maybe{background:#fff4d6}
 .chip.no{background:#f3f1ee; color:var(--muted); text-decoration:line-through}
+.addby{font-size:11.5px; color:var(--muted); font-weight:600}
+.id-row{display:flex; gap:8px} .id-row .field{flex:1; min-width:0}
 
 .cat-empty{padding:16px; color:var(--muted); font-size:13.5px; text-align:center; border-top:1px solid var(--line)}
 
@@ -669,6 +672,9 @@ const codeHdr = () => accessCode ? {"x-code-acces": accessCode} : {};
 let gated=false, pollTimer=null;
 const media = {};
 let me = lsGet('djocho_me');
+/* Identité de l'invité : prénom ET nom, demandés une fois (obligatoire pour participer). */
+let idDone = lsGet('djocho_idok')==="1";
+let sheetLocked = false;
 let helpSeen = lsGet('djocho_help_seen')==="1";
 
 async function act(action, payload, okMsg){
@@ -698,6 +704,7 @@ async function sync(force){
       ready=true; render(); loadMedia();
       let isNew = false; try{ isNew = sessionStorage.getItem('djocho_new_'+SLUG)==='1'; if(isNew) sessionStorage.removeItem('djocho_new_'+SLUG); }catch(e){}
       if(isNew && ev.is_owner && ev.access_code) showReady();
+      else ensureIdentity();
     }
     setStatus(true);
   }catch(err){
@@ -743,7 +750,6 @@ async function tryCode(){
     await call(`${API}?e=${SLUG}&rev=-1`, null, codeHdr());
     lsSet('djocho_code_'+SLUG, v); gated=false; rev=-1;
     await sync(true);
-    if(!me) askIdentity(true);
   }catch(err){
     accessCode=""; $('code-err').textContent = err.needCode ? "Code incorrect" : err.message;
     if(err.status===429) $('code-err').textContent = err.message;
@@ -793,7 +799,7 @@ function render(){
     <div class="top-nav">
       ${ev.is_owner?`<a class="linkbtn" style="text-decoration:none" href="/">${ic('back','sm')} Mes sorties</a>`:`<span></span>`}
       <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
-        <button class="linkbtn" onclick="downloadBilan()">${ic('download','sm')} Bilan PDF</button>
+        <button class="linkbtn" onclick="chooseBilan()">${ic('download','sm')} Bilan PDF</button>
         <button class="linkbtn" style="background:#25d366" onclick="shareText(linkMsg(ev.titre,SLUG))">${ic('share','sm')} Partager le lien</button>
       </span>
     </div>
@@ -840,7 +846,7 @@ function render(){
   const mine = myReply();
   const chip = (p, cls) => `<span class="chip ${cls}"><span class="av">${esc(initials(p.nom))}</span>${esc(p.nom)}
         ${p.accompagnants?`<span class="plus">+${p.accompagnants}</span>`:""}
-        ${ev.is_owner?`<button class="x" aria-label="Retirer ${esc(p.nom)}" onclick="delParticipant('${p.id}')">${ic('x')}</button>`:""}</span>`;
+        ${ev.is_owner?`<button class="x" title="Retirer de la sortie" aria-label="Retirer ${esc(p.nom)}" onclick="delParticipant('${p.id}')">${ic('trash')}</button>`:""}</span>`;
   const groups = [["oui","Viennent",""],["peutetre","Pas sûrs","maybe"],["non","Ne viennent pas","no"]];
   if(!participants.length) html += `<div class="empty-note">Personne n'a encore répondu.</div>`;
   groups.forEach(([st,label,cls])=>{
@@ -848,6 +854,7 @@ function render(){
     if(!list.length) return;
     html += `<div class="ppl-group">${label} · ${list.length}</div><div class="people">${list.map(p=>chip(p,cls)).join("")}</div>`;
   });
+  if(ev.is_owner && participants.length) html += `<div class="empty-note" style="padding-bottom:8px">Quelqu'un ne fait pas partie du groupe ? Appuie sur la poubelle à côté de son nom pour le retirer.</div>`;
   html += `<div class="people"><button class="chip add" style="border:none" onclick="addParticipant()"><span class="av">${ic(mine?'pencil':'plus')}</span>${mine?'Changer ma réponse':'Je réponds'}</button></div>`;
   html += `</div>`;
 
@@ -882,6 +889,7 @@ function render(){
             ${(isCotis && Number(it.montant))?`<span class="money">${ic('coins')} ${money(it.montant)} €</span>`:""}
             ${(it.valide&&it.checked_by)?`<span class="by"><span class="av">${esc(initials(it.checked_by))}</span>${esc(it.checked_by)}</span>`:""}
             ${it.lien?`<a class="proof" href="${esc(it.lien)}" target="_blank" rel="noopener noreferrer">${ic('link','sm')} Voir · ${esc(hostOf(it.lien))}</a>`:""}
+            ${it.added_by?`<span class="addby">ajouté par ${esc(it.added_by)}</span>`:""}
           </div>
           ${it.membres?`<div class="players">${splitNames(it.membres).map(n=>`<span><i>${esc(initials(n))}</i>${esc(n)}</span>`).join("")}</div>`:""}
         </div>
@@ -924,11 +932,12 @@ async function quickAdd(ci){
   const cat=CATS[ci], el=$('in-'+ci); const val=el.value.trim();
   if(!val) return;
   el.value='';
-  if(!await act('addItem',{categorie:cat, nom:val},"Ajouté")) el.value=val;
+  if(!ev.is_owner && !idDone){ el.value=val; ensureIdentity(); return; }
+  if(!await act('addItem',{categorie:cat, nom:val, by:me},"Ajouté")) el.value=val;
 }
 async function toggle(id){
   const it=items.find(x=>x.id===id); if(!it) return;
-  if(!it.valide && !me){ askIdentity(); return; }
+  if(!it.valide && (!me || (!ev.is_owner && !idDone))){ askIdentity(); return; }
   await act('toggleItem',{id, valide:!it.valide, by:me}, it.valide?null:"Validé par "+me);
 }
 function editItem(id){
@@ -991,6 +1000,7 @@ function viewPhoto(id){
   openSheet(`
     <h3>${ic('image')} ${esc(it.nom)}</h3>
     <img class="photo-big" src="${esc(src)}" alt="Photo : ${esc(it.nom)}">
+    ${it.photo_by?`<p class="hint">Photo ajoutée par ${esc(it.photo_by)}</p>`:""}
     <div class="sheet-btns">
       <button class="btn-ghost" onclick="removePhoto('${it.id}')">Retirer</button>
       <button class="btn-ghost" onclick="pickPhoto('${it.id}')">Changer</button>
@@ -1006,9 +1016,10 @@ async function delItem(id){
   if(confirm(`Supprimer « ${it?it.nom:''} » ?`)) await act('deleteItem',{id},"Supprimé");
 }
 function pickPhoto(id){
+  if(!ev.is_owner && !idDone){ ensureIdentity(); return; }
   const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
   inp.onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
-    toast("Photo en cours…"); try{ const data=await shrink(f,800,.7); if(await act('setPhoto',{id, photo:data},"Photo ajoutée")) closeSheet(); }catch(err){ toast(err.message); } };
+    toast("Photo en cours…"); try{ const data=await shrink(f,800,.7); if(await act('setPhoto',{id, photo:data, by:me},"Photo ajoutée")) closeSheet(); }catch(err){ toast(err.message); } };
   inp.click();
 }
 function shrink(file,max,q){
@@ -1033,7 +1044,7 @@ function addParticipant(){
     <h3>${ic('users')} ${p?'Changer ma réponse':'Tu viens ?'}</h3>
     <p class="hint">Ta réponse aide le groupe à prévoir les bonnes quantités.</p>
     <div class="rsvp">${opt('oui','Je viens','#2b8a3e')}${opt('peutetre','Je ne suis pas sûr','#f59f00')}${opt('non','Je ne viens pas / pas disponible','#c92a2a')}</div>
-    <div class="field"><label for="p-nom">Ton prénom</label><input id="p-nom" maxlength="40" value="${esc(p?p.nom:me)}" ${p?'readonly':''} placeholder="ex : Awa"></div>
+    <div class="field"><label for="p-nom">Prénom et nom</label><input id="p-nom" maxlength="40" value="${esc(p?p.nom:me)}" ${(p||(!ev.is_owner&&idDone))?'readonly':''} placeholder="ex : Awa Said"></div>
     <div class="field" id="p-acc-f" style="${rsvpChoice==='oui'?'':'display:none'}"><label for="p-acc">Personnes en plus que tu amènes</label><input id="p-acc" type="number" inputmode="numeric" value="${p?p.accompagnants||0:0}" min="0" max="50"></div>
     <div class="sheet-btns">
       <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
@@ -1217,21 +1228,60 @@ function toLocalInput(v){
   const p=n=>String(n).padStart(2,'0');
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
-function askIdentity(soft){
+/* Bienvenue : l'invité donne son prénom ET son nom (obligatoire), et dit s'il vient.
+   Comme ça, tout le monde sait qui a ajouté quoi, et le bilan le montre. */
+function ensureIdentity(){
+  if(!ready || gated || gone || ev.is_owner || idDone) return;
+  if($('overlay').classList.contains('on')) return;
+  askIdentity();
+}
+let idChoice = "oui";
+function askIdentity(){
+  const mine = myReply(); const p = mine ? participants.find(x=>x.id===mine.id) : null;
+  const parts = String((p && p.nom) || me || "").trim().split(/\s+/);
+  const pre = parts.shift() || "", nom = parts.join(" ");
+  idChoice = p ? (p.statut||'oui') : "oui";
+  const opt = (v,label,color) => `<button type="button" class="${idChoice===v?'on':''}" aria-pressed="${idChoice===v}" onclick="pickId('${v}')"><span class="dotc" style="background:${color}"></span>${label}</button>`;
   openSheet(`
     <h3>${ic('sparkles')} Bienvenue</h3>
-    <p class="hint">Ton prénom sert à signer ce que tu valides. Pas besoin de compte.</p>
-    <div class="field"><label for="id-nom">Ton prénom</label><input id="id-nom" maxlength="40" placeholder="ex : Awa"
-      onkeydown="if(event.key==='Enter')saveIdentity()"></div>
+    <p class="hint">Écris ton prénom et ton nom : le groupe saura ce que chacun apporte. Pas besoin de compte.</p>
+    <div class="id-row">
+      <div class="field"><label for="id-pre">Prénom</label><input id="id-pre" maxlength="20" autocomplete="given-name" value="${esc(pre)}" placeholder="ex : Awa"></div>
+      <div class="field"><label for="id-nom">Nom</label><input id="id-nom" maxlength="19" autocomplete="family-name" value="${esc(nom)}" placeholder="ex : Said"
+        onkeydown="if(event.key==='Enter')saveIdentity()"></div>
+    </div>
+    ${ev.is_owner?"":`<div class="field" style="margin-bottom:6px"><label>Tu viens ?</label></div>
+    <div class="rsvp">${opt('oui','Je viens','#2b8a3e')}${opt('peutetre','Je ne suis pas sûr','#f59f00')}${opt('non','Je ne viens pas / pas disponible','#c92a2a')}</div>`}
+    <div class="err" id="id-err"></div>
     <div class="sheet-btns">
-      ${soft?`<button class="btn-ghost" onclick="closeSheet()">Plus tard</button>`:""}
+      ${ev.is_owner?`<button class="btn-ghost" onclick="closeSheet()">Plus tard</button>`:""}
       <button class="btn-primary" onclick="saveIdentity()">C'est parti</button>
     </div>`);
+  sheetLocked = !ev.is_owner;
 }
-function saveIdentity(){
-  const v=$('id-nom').value.trim();
-  if(!v){ toast("Écris ton prénom"); return; }
-  me=v.slice(0,40); lsSet('djocho_me',me); closeSheet(); toast("Salut "+me, true);
+function pickId(v){
+  idChoice=v;
+  document.querySelectorAll('#sheet .rsvp button').forEach(b=>{ const on=b.getAttribute('onclick').includes(`'${v}'`); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+}
+async function saveIdentity(){
+  const clean = x => x.replace(/\s+/g," ").trim();
+  const pre = clean($('id-pre').value), nom = clean($('id-nom').value);
+  if(!pre || !nom){ $('id-err').textContent = "Écris ton prénom et ton nom"; return; }
+  const full = (pre + " " + nom).slice(0,40);
+  if(!ev.is_owner){
+    const mine = myReply();
+    const same = participants.find(x=>x.nom.trim().toLowerCase()===full.toLowerCase());
+    try{
+      if(mine) await call(API, {action:'setStatut', e:SLUG, id:mine.id, token:mine.token, statut:idChoice, accompagnants:(participants.find(x=>x.id===mine.id)||{}).accompagnants||0}, codeHdr());
+      else if(!same){
+        const r = await call(API, {action:'addParticipant', e:SLUG, nom:full, accompagnants:0, statut:idChoice}, codeHdr());
+        if(r.participant) lsSet('djocho_p_'+SLUG, JSON.stringify(r.participant));
+      }
+    }catch(err){ if(err.needCode){ sheetLocked=false; return showGate(err.message); } $('id-err').textContent = err.message; return; }
+  }
+  me = full; lsSet('djocho_me', me); idDone = true; lsSet('djocho_idok', "1");
+  sheetLocked = false; closeSheet(); toast("Salut "+pre, true);
+  await sync(true);
 }
 
 /* ============================================================
@@ -1260,7 +1310,7 @@ function pdfCharW(ch, bold){
   return bold ? .58 : .54;
 }
 function makePdf(){
-  const W = 595, H = 842, M = 48, BOTTOM = 56, pages = [];
+  const W = 595, H = 842, M = 48, BOTTOM = 56, pages = [], images = [];
   let cur, y;
   const newPage = () => { cur = []; pages.push(cur); y = H - M; };
   newPage();
@@ -1299,13 +1349,33 @@ function makePdf(){
       if(right) cur.push(`BT /F2 10 Tf 1 1 1 rg ${(W - M - 8 - textW(right, 10, true)).toFixed(1)} ${(y + 6.5).toFixed(1)} Td (${pdfStr(right)}) Tj ET`);
       y -= 6;
     },
+    /* Photos en 2 colonnes, avec une légende sous chacune. img = {bin, w, h} (JPEG). */
+    photos(list){
+      const gap = 16, cw = (W - 2 * M - gap) / 2, maxH = 210;
+      for(let i = 0; i < list.length; i += 2){
+        const row = list.slice(i, i + 2).map(ph => {
+          const k = Math.min(cw / ph.w, maxH / ph.h);
+          return Object.assign({}, ph, {dw: ph.w * k, dh: ph.h * k, lines: wrap(ph.caption, 8.5, false, cw).slice(0, 3)});
+        });
+        const rowH = Math.max(...row.map(r => r.dh + 6 + r.lines.length * 10.6)) + 14;
+        if(y - rowH < BOTTOM) newPage();
+        row.forEach((r, j) => {
+          const x = M + j * (cw + gap), n = images.push(r) - 1;
+          cur.push(`q ${r.dw.toFixed(1)} 0 0 ${r.dh.toFixed(1)} ${x.toFixed(1)} ${(y - r.dh).toFixed(1)} cm /Im${n} Do Q`);
+          let ty = y - r.dh - 6;
+          r.lines.forEach(l => { ty -= 10.6; cur.push(`BT /F1 8.5 Tf 0.25 0.33 0.33 rg ${x.toFixed(1)} ${ty.toFixed(1)} Td (${pdfStr(l)}) Tj ET`); });
+        });
+        y -= rowH;
+      }
+    },
     rule(){
       if(y - 12 < BOTTOM) newPage();
       y -= 6; cur.push(`0.9 0.87 0.8 RG 0.6 w ${M} ${y.toFixed(1)} m ${W - M} ${y.toFixed(1)} l S`); y -= 4;
     },
     build(footer){
       const objs = [];
-      const n = pages.length, pageIds = pages.map((_, i) => 5 + i * 2);
+      const n = pages.length, pageIds = pages.map((_, i) => 5 + i * 2), imgBase = 5 + n * 2;
+      const xo = images.length ? ` /XObject << ${images.map((_, k) => `/Im${k} ${imgBase + k} 0 R`).join(" ")} >>` : "";
       objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
       objs[2] = `<< /Type /Pages /Kids [${pageIds.map(i => i + " 0 R").join(" ")}] /Count ${n} >>`;
       objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
@@ -1313,8 +1383,11 @@ function makePdf(){
       pages.forEach((ops, i) => {
         const foot = `${footer} · page ${i + 1}/${n}`;
         const stream = ops.concat(`BT /F1 8.5 Tf 0.42 0.5 0.49 rg ${M} 30 Td (${pdfStr(foot)}) Tj ET`).join("\n");
-        objs[5 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`;
+        objs[5 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${6 + i * 2} 0 R >>`;
         objs[6 + i * 2] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+      });
+      images.forEach((im, k) => {
+        objs[imgBase + k] = `<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bin.length} >>\nstream\n${im.bin}\nendstream`;
       });
       let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const offs = [];
       for(let i = 1; i < objs.length; i++){ offs[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
@@ -1328,15 +1401,51 @@ function makePdf(){
   };
   return P;
 }
-function downloadBilan(){
+/* Une photo (jpeg, png ou webp) refaite en JPEG pour le PDF. */
+function photoJpeg(src){
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
+      try{ res({bin: atob(c.toDataURL("image/jpeg", .85).split(",")[1]), w: c.width, h: c.height}); }catch(e){ res(null); }
+    };
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+const keyOf = n => String(n||"").trim().replace(/\s+/g," ").toLowerCase();
+let bilanBusy = false;
+/* Choix du bilan : texte et photos, texte seulement, ou photos seulement. */
+function chooseBilan(){
   if(!ready){ toast("Patiente, la liste se charge"); return; }
+  const n = items.filter(i => i.has_photo).length;
+  if(!n){ downloadBilan("texte"); return; }
+  openSheet(`
+    <h3>${ic('download')} Télécharger le bilan</h3>
+    <p class="hint">Le bilan est un fichier PDF. Il y a ${n} photo${n > 1 ? "s" : ""} dans cette sortie.</p>
+    <div class="sheet-btns" style="flex-direction:column">
+      <button class="btn-primary" onclick="closeSheet();downloadBilan('tout')">${ic('download','sm')} Texte et photos</button>
+      <button class="btn-ghost" onclick="closeSheet();downloadBilan('texte')">Texte seulement</button>
+      <button class="btn-ghost" onclick="closeSheet();downloadBilan('photos')">Photos seulement</button>
+    </div>`);
+}
+async function downloadBilan(mode){
+  mode = mode === "texte" || mode === "photos" ? mode : "tout";
+  if(!ready){ toast("Patiente, la liste se charge"); return; }
+  if(bilanBusy) return;
+  bilanBusy = true;
   try{
+    const withPhoto = mode === "texte" ? [] : items.filter(i => i.has_photo);
+    if(withPhoto.length){ toast("Préparation du bilan et des photos…"); await loadMedia(); }
     const P = makePdf(), t = TYPES[ev.type] || {details: []}, det = ev.details || {};
     const muted = "0.42 0.5 0.49";
     P.text("DJOCHO — bilan de la sortie", {size: 9, bold: true, color: "0.039 0.439 0.459"});
     P.text(ev.titre || "Sortie", {size: 20, bold: true});
-    P.text(typeLabel(ev.type), {size: 11, color: muted});
+    P.text(typeLabel(ev.type) + (mode === "photos" ? " — photos" : ""), {size: 11, color: muted});
     P.space(6);
+    const payOn = ev.pay_label || ev.pay_link || Number(ev.pay_part) || payments.length;
+    if(mode !== "photos"){
     const infos = [];
     if(ev.date_event) infos.push(["Date", fmtDate(ev.date_event)]);
     if(ev.lieu) infos.push(["Lieu", ev.lieu]);
@@ -1356,7 +1465,6 @@ function downloadBilan(){
       P.text(`${label} (${list.length}) : ` + list.map(p => p.nom + (p.accompagnants ? ` (+${p.accompagnants})` : "")).join(", "));
     });
 
-    const payOn = ev.pay_label || ev.pay_link || Number(ev.pay_part) || payments.length;
     if(payOn){
       const total = payments.reduce((s, p) => s + (Number(p.montant) || 0), 0);
       P.band("COTISATION" + (ev.pay_label ? " · " + ev.pay_label : ""), `${money(total)} € reçus`);
@@ -1366,6 +1474,32 @@ function downloadBilan(){
       const paid = new Set(payments.map(p => p.nom.trim().toLowerCase()));
       const wait = participants.filter(p => (p.statut || "oui") === "oui" && !paid.has(p.nom.trim().toLowerCase()));
       if(wait.length) P.text("Pas encore payé : " + wait.map(p => p.nom).join(", "), {color: muted});
+    }
+
+    /* Qui fait quoi : une fiche par personne. */
+    const people = new Map();
+    const person = n => { const k = keyOf(n); if(!k) return null; if(!people.has(k)) people.set(k, {nom: String(n).trim(), p: null, takes: [], added: [], photos: 0, paid: 0}); return people.get(k); };
+    participants.forEach(p => { const x = person(p.nom); if(x) x.p = p; });
+    items.forEach(it => {
+      if(it.valide && it.checked_by){ const x = person(it.checked_by); if(x) x.takes.push(it); }
+      if(it.added_by){ const x = person(it.added_by); if(x) x.added.push(it); }
+      if(it.has_photo && it.photo_by){ const x = person(it.photo_by); if(x) x.photos++; }
+    });
+    payments.forEach(pm => { const x = person(pm.nom); if(x) x.paid += Number(pm.montant) || 0; });
+    if(people.size){
+      P.band("QUI FAIT QUOI", `${people.size} personne${people.size > 1 ? "s" : ""}`);
+      const label = it => it.nom + (it.quantite ? ` (${it.quantite})` : "") + ` — ${it.categorie.toLowerCase()}`;
+      [...people.values()].forEach((x, n) => {
+        if(n) P.rule();
+        const st = x.p ? ({oui: "vient", peutetre: "pas sûr", non: "ne vient pas"}[x.p.statut || "oui"] + (x.p.accompagnants ? ` (+${x.p.accompagnants})` : "")) : "n'a pas répondu";
+        P.text(`${x.nom} — ${st}`, {bold: true});
+        if(payOn) P.text(x.paid ? `Cotisation : a payé ${money(x.paid)} €` : "Cotisation : pas encore payé", {indent: 12, size: 10, color: x.paid ? undefined : muted});
+        if(x.takes.length) P.text("S'occupe de : " + x.takes.map(label).join(" ; "), {indent: 12, size: 10});
+        const others = x.added.filter(it => !x.takes.includes(it));
+        if(others.length) P.text("A ajouté à la liste : " + others.map(label).join(" ; "), {indent: 12, size: 10});
+        if(x.photos) P.text(`Photos ajoutées : ${x.photos}`, {indent: 12, size: 10});
+        if(!x.takes.length && !others.length && !x.photos && !(payOn && x.paid)) P.text("Rien de pris en charge pour l'instant.", {indent: 12, size: 10, color: muted});
+      });
     }
 
     const own = ev.cats || [];
@@ -1385,20 +1519,35 @@ function downloadBilan(){
         if(it.membres) sub.push(["Joueurs", it.membres]);
         if(cat === "COTISATION" && Number(it.montant)) sub.push(["Montant", money(it.montant) + " €"]);
         if(it.lien) sub.push(["Lien", it.lien]);
+        if(it.added_by) sub.push(["Ajouté par", it.added_by]);
         if(it.valide && it.checked_by) sub.push(["Pris en charge par", it.checked_by]);
-        if(it.has_photo) sub.push(["Photo", "voir dans Djocho"]);
+        if(it.has_photo) sub.push(["Photo", "voir à la fin du bilan" + (it.photo_by ? ` (ajoutée par ${it.photo_by})` : "")]);
         sub.forEach(([k, v]) => P.text(`${k} : ${v}`, {indent: 12, size: 10}));
       });
     });
+    }
+
+    if(withPhoto.length){
+      const list = [];
+      for(const it of withPhoto){
+        const src = media[it.id + ":" + it.photo_v]; if(!src) continue;
+        const j = await photoJpeg(src); if(!j) continue;
+        list.push(Object.assign(j, {caption: `${it.nom} — ${it.categorie.toLowerCase()}` + (it.photo_by ? ` · photo de ${it.photo_by}` : "")}));
+      }
+      if(list.length){ P.band("PHOTOS", `${list.length}`); P.space(6); P.photos(list); }
+      else if(mode === "photos") P.text("Aucune photo n'a pu être chargée.", {color: muted});
+      if(list.length < withPhoto.length) P.text(`${withPhoto.length - list.length} photo(s) n'ont pas pu être chargées. Réessaie avec une bonne connexion.`, {color: muted, size: 9.5});
+    }
 
     const now = new Date().toLocaleString("fr-FR", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"});
     const blob = P.build(`Djocho · bilan créé le ${now}`);
-    const name = "Djocho-bilan-" + (ev.titre || "sortie").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + ".pdf";
+    const name = "Djocho-" + (mode === "photos" ? "photos-" : "bilan-") + (ev.titre || "sortie").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + ".pdf";
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     toast("Bilan téléchargé", true);
   }catch(e){ console.error(e); toast("Impossible de créer le bilan"); }
+  finally{ bilanBusy = false; }
 }
 
 /* Juste après la création : proposer tout de suite d'envoyer le lien et le code. */
@@ -1433,13 +1582,13 @@ async function changeCodeHere(){
 /* ============================================================
    Interface commune
 ============================================================ */
-function openSheet(html, keepScroll){ const sc=$('sheet').scrollTop; $('sheet').innerHTML=html; $('overlay').classList.add('on');
+function openSheet(html, keepScroll){ sheetLocked=false; const sc=$('sheet').scrollTop; $('sheet').innerHTML=html; $('overlay').classList.add('on');
   if(keepScroll){ $('sheet').scrollTop=sc; return; }
   $('sheet').scrollTop=0;
   const f=document.querySelector('#sheet input:not([type=checkbox])'); if(f && !document.querySelector('#sheet .types')) setTimeout(()=>f.focus(),50); }
 function closeSheet(){ $('overlay').classList.remove('on'); }
-$('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeSheet(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
+$('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay' && !sheetLocked) closeSheet(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !sheetLocked) closeSheet(); });
 function toast(msg, ok){
   const z=$('toasts');
   const t=document.createElement('div'); t.className='toast';
@@ -1465,7 +1614,7 @@ function setStatus(ok, err){
 ============================================================ */
 cookieBanner(false);
 if(SLUG){
-  loadTypes().then(()=>sync(true)).then(()=>{ if(!gated && !gone && !me) askIdentity(true); });
+  loadTypes().then(()=>sync(true));
   setInterval(()=>{ if(document.visibilityState==="visible") sync(false); }, POLL_MS);
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") sync(false); });
 } else {

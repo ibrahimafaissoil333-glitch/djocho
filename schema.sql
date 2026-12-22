@@ -59,6 +59,8 @@ create table event_items (
   adresse text not null default '' check (length(adresse) <= 160),    -- hôtel, point de départ…
   mode text not null default '' check (mode in ('','train','metro','bus','tram','voiture','covoiturage','taxi','velo','pied','avion')),  -- type de transport
   membres text not null default '' check (length(membres) <= 400),    -- joueurs d'une équipe
+  added_by text not null default '' check (length(added_by) <= 40),   -- qui a ajouté la ligne
+  photo_by text not null default '' check (length(photo_by) <= 40),   -- qui a mis la photo
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

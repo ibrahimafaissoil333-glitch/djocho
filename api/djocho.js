@@ -64,7 +64,7 @@ async function snapshot(sql, ev, user) {
   const [e, items, people, payments] = await sql.transaction([
     sql`select id, titre, date_event, lieu, infos, type, rdv, details, pay_label, pay_part::float8 as pay_part,
                pay_link, pay_link_at, rev from events where id = ${ev.id}`,
-    sql`select id, categorie, nom, quantite, montant::float8 as montant, valide, checked_by, lien, note, heure, adresse, mode, membres,
+    sql`select id, categorie, nom, quantite, montant::float8 as montant, valide, checked_by, added_by, photo_by, lien, note, heure, adresse, mode, membres,
                photo is not null as has_photo, extract(epoch from updated_at)::bigint::text as photo_v
           from event_items where event_id = ${ev.id} order by created_at, id`,
     sql`select id, nom, accompagnants, statut from event_participants where event_id = ${ev.id} order by created_at, id`,
@@ -90,7 +90,8 @@ async function write(sql, ev, b, isOwner) {
       const nom = text(b.nom, 120, "Nom", true);
       const n = await sql`select count(*)::int as n from event_items where event_id = ${E}`;
       if (n[0].n >= 500) throw new Bad("liste pleine (500 lignes max)");
-      return { q: sql`insert into event_items (event_id, categorie, nom) values (${E}, ${b.categorie}, ${nom})` };
+      const by = text(b.by, 40, "Nom");   // qui ajoute (prénom et nom donnés par la personne)
+      return { q: sql`insert into event_items (event_id, categorie, nom, added_by) values (${E}, ${b.categorie}, ${nom}, ${by})` };
     }
     case "toggleItem": {
       const by = b.valide ? text(b.by, 40, "Prénom", true) : "";
@@ -119,7 +120,8 @@ async function write(sql, ev, b, isOwner) {
         const n = await sql`select count(*)::int as n from event_items where event_id = ${E} and photo is not null and id <> ${uuid(b.id)}`;
         if (n[0].n >= 150) throw new Bad("trop de photos dans cette sortie (150 max)");
       }
-      return { q: sql`update event_items set photo = ${b.photo === null ? null : image(b.photo, 400000)}, updated_at = now()
+      const by = b.photo === null ? "" : text(b.by, 40, "Nom");
+      return { q: sql`update event_items set photo = ${b.photo === null ? null : image(b.photo, 400000)}, photo_by = ${by}, updated_at = now()
                  where id = ${uuid(b.id)} and event_id = ${E}` };
     }
     case "addParticipant": {
