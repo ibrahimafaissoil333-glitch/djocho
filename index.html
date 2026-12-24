@@ -340,8 +340,8 @@ body{background:var(--bg)}
 /* -- en-tête -- */
 .hero{background:radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.16), transparent 55%),
                   linear-gradient(160deg,var(--hero1) 0%,var(--hero2) 48%,var(--hero3) 100%);
-  color:#fff; padding:calc(env(safe-area-inset-top) + 12px) 18px 64px; border-radius:0 0 30px 30px; position:relative}
-.hero-in{max-width:640px; margin:0 auto}
+  color:#fff; padding:calc(env(safe-area-inset-top) + 12px) 16px 64px; border-radius:0 0 30px 30px; position:relative}
+.hero-in{max-width:608px; margin:0 auto}
 .appbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; min-height:44px}
 .appbar-title{display:flex; align-items:center; gap:8px; font-family:'Bricolage Grotesque',sans-serif; font-weight:800; letter-spacing:1px; font-size:15px; opacity:.95}
 .appbar-title .brand-logo{width:30px; height:30px; border-radius:9px; box-shadow:none}
@@ -494,12 +494,16 @@ body{background:var(--bg)}
   .ev-title{font-size:40px}
   .tabbar{display:none}
   .status{bottom:12px} .toast-zone{bottom:20px}
-  .qa{grid-template-columns:repeat(4,minmax(0,1fr)); padding:18px 24px; max-width:720px}
+  .qa{grid-template-columns:repeat(4,minmax(0,1fr)); padding:18px 24px}
   .ev-layout{display:grid; grid-template-columns:minmax(0,380px) minmax(0,1fr); gap:24px; align-items:start}
   .ev-side .panel:first-child{margin-top:14px}
   .ev-main .sec-title:first-child{margin-top:14px}
-  .ev-list{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dash-new{max-width:560px}
+  .dash .wrap{max-width:952px}
+  .dash .hero-in{max-width:920px}
+  .dash .hero{padding-top:20px; padding-bottom:70px}
+  .ev-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+  .sec-title{margin-left:2px; margin-right:2px}
+  .stat{padding:14px 18px}
   .home{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,520px); min-height:100vh}
   .home-top{border-radius:0 30px 30px 0; display:flex; flex-direction:column; justify-content:center; padding:60px 48px}
   .home-top .wordmark{font-size:60px}
@@ -766,7 +770,7 @@ function renderDashboard(){
   $('status').style.display='none';
   document.body.classList.remove('no-tabs');
   const pers = myEvents.reduce((n,e)=>n+(e.nb_pers||0),0), elts = myEvents.reduce((n,e)=>n+(e.nb_items||0),0);
-  let html = `
+  let html = `<div class="dash">
   <header class="hero"><div class="hero-in">
     <div class="appbar">
       <div class="appbar-title"><img class="brand-logo" src="/logo.webp" alt="Logo DJOCHO" width="30" height="30"><span>DJOCHO</span></div>
@@ -785,7 +789,7 @@ function renderDashboard(){
   <div class="wrap app-body">
     <div class="dash-new"><button class="new-btn" onclick="newEvent()"><span class="qi">${ic('plus')}</span>
       <span><b>Nouvelle sortie</b><small>Pique-nique, randonnée, cinéma, anniversaire…</small></span>${ic('chev')}</button></div>
-    <div class="sec-title"><h2>Mes sorties</h2><span>Sans le code, personne n'ouvre la liste</span></div>`;
+    <div class="sec-title"><h2>Mes sorties</h2><span>${myEvents.length} sortie${myEvents.length>1?'s':''}</span></div>`;
   if(!myEvents.length){
     html += `<div class="card empty-big">Tu n'as pas encore de sortie.<br>Crée ta première : pique-nique, randonnée, cinéma…</div>`;
   }
@@ -812,7 +816,7 @@ function renderDashboard(){
       </div>
     </div>`;
   });
-  html += `</div><div class="foot"><button onclick="cookieBanner(true)">Gérer les cookies</button></div></div>`;
+  html += `</div><div class="foot"><button onclick="cookieBanner(true)">Gérer les cookies</button></div></div></div>`;
   html += `<nav class="tabbar" aria-label="Navigation">
     <button class="on" onclick="scrollTo({top:0,behavior:'smooth'})">${ic('home')}<span>Sorties</span></button>
     <button class="fab" aria-label="Créer une sortie" onclick="newEvent()"><span class="fi">${ic('plus')}</span><span>Nouvelle</span></button>
