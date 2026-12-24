@@ -2,10 +2,7 @@
   "name": "djocho",
   "private": true,
   "type": "module",
-  "description": "DJOCHO — la liste partagée du groupe pour organiser une sortie (Neon + Vercel)",
-  "dependencies": {
-    "@neondatabase/serverless": "^1.0.0"
-  },
+  "description": "DJOCHO — la liste partagée du groupe (Django + PostgreSQL Neon, PWA)",
   "scripts": {
     "build": "node outils/build.mjs"
   },

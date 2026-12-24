@@ -7,7 +7,12 @@
 <meta name="description" content="Organise un pique-nique, une randonnée, un ciné ou un anniversaire : crée ta sortie, donne le rendez-vous, partage le lien sur WhatsApp, et chacun dit ce qu'il apporte.">
 <meta name="theme-color" content="#0a7075">
 <link rel="icon" type="image/webp" href="/logo.webp">
-<link rel="apple-touch-icon" href="/logo.webp">
+<link rel="apple-touch-icon" href="/icones/apple-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Djocho">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="DJOCHO — la liste partagée du groupe">
 <meta property="og:description" content="Pique-nique, randonnée, cinéma… le rendez-vous et la liste du groupe.">
 <meta property="og:image" content="/logo.webp">
@@ -1621,6 +1626,40 @@ if(SLUG){
   $('status').style.display='none';
   loadTypes().then(()=>call("/api/auth")).then(r=>{ if(r.user) loadDashboard(); else renderHome(); }).catch(()=>renderHome());
 }
+
+/* ============================================================
+   APPLI (PWA) : Djocho s'installe sur l'écran d'accueil du téléphone
+   ============================================================ */
+let installEvt = null;
+const enAppli = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const estIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+if('serviceWorker' in navigator){
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; setTimeout(installBanner, 1500); });
+addEventListener('appinstalled', () => { installEvt = null; const b=$('installer'); if(b) b.remove(); toast("Djocho est installé sur ton téléphone", true); });
+function installBanner(){
+  if(enAppli() || lsGet('djocho_install_non')==="1" || $('installer')) return;
+  if($('cookie')){ setTimeout(installBanner, 4000); return; }   // d'abord la question des cookies
+  if(!installEvt && !estIphone()) return;
+  const d=document.createElement('div'); d.className='cookie'; d.id='installer';
+  d.setAttribute('role','dialog'); d.setAttribute('aria-label','Installer Djocho');
+  d.innerHTML = installEvt
+    ? `<b>📲 Installer Djocho</b>Ajoute Djocho sur l'écran d'accueil : il s'ouvre comme une appli, en plein écran.
+       <div class="cbtns"><button class="c-no" onclick="installNon()">Plus tard</button><button class="c-yes" onclick="installOui()">Installer</button></div>`
+    : `<b>📲 Installer Djocho sur ton iPhone</b>Dans Safari, appuie sur le bouton Partager (le carré avec une flèche), puis sur « Sur l'écran d'accueil ».
+       <div class="cbtns"><button class="c-yes" onclick="installNon()">Compris</button></div>`;
+  document.body.appendChild(d);
+}
+async function installOui(){
+  const b=$('installer'); if(b) b.remove();
+  if(!installEvt) return;
+  installEvt.prompt();
+  try{ await installEvt.userChoice; }catch(e){}
+  installEvt = null;
+}
+function installNon(){ lsSet('djocho_install_non', "1"); const b=$('installer'); if(b) b.remove(); }
+if(estIphone() && !enAppli()) setTimeout(installBanner, 3000);
 </script>
 </body>
 </html>

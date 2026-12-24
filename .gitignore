@@ -3,3 +3,6 @@ node_modules
 .env.local
 .vercel
 public/
+__pycache__/
+*.pyc
+.venv/

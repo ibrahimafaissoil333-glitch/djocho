@@ -1,0 +1,85 @@
+"""Comptes organisateurs : inscription, connexion, déconnexion, « qui suis-je »."""
+import re
+import secrets
+
+from django.db import IntegrityError, transaction
+from django.http import JsonResponse
+
+from .models import Compte, Session
+from .outils import Refus, empreinte_mdp, texte, verifier_mdp
+from .securite import (api, compte_connecte, corps_json, essais_compte, fermer_session, ip_client,
+                       noter_essai_compte, ouvrir_session, sql)
+
+EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+# Empreinte factice (mot de passe aléatoire jamais utilisé) : la réponse prend le même temps,
+# que l'email existe ou non. Un pirate ne peut pas deviner quels emails ont un compte.
+FACTICE = empreinte_mdp(secrets.token_urlsafe(18))
+
+
+def email_propre(v):
+    e = texte(v, 200, "Email", True).lower()
+    if not EMAIL.match(e):
+        raise Refus("email invalide")
+    return e
+
+
+def mot_de_passe(v):
+    if not isinstance(v, str) or len(v) < 8:
+        raise Refus("mot de passe trop court (8 caractères min)")
+    if len(v) > 200:
+        raise Refus("mot de passe trop long")
+    return v
+
+
+@api("GET", "POST")
+def auth(request):
+    if request.method == "GET":
+        c = compte_connecte(request)
+        return JsonResponse({"user": {"name": c.name, "email": c.email} if c else None})
+
+    b = corps_json(request)
+    ip = ip_client(request)
+    action = b.get("action")
+
+    if action == "signup":
+        # Anti-robots : 10 comptes par heure et par appareil au maximum.
+        if essais_compte("signup:" + ip, 60) >= 10:
+            raise Refus("trop de comptes créés, réessaie plus tard", 429)
+        noter_essai_compte("signup:" + ip)
+        nom = texte(b.get("name"), 40, "Prénom", True)
+        email = email_propre(b.get("email"))
+        empreinte = empreinte_mdp(mot_de_passe(b.get("password")))
+        try:
+            with transaction.atomic():
+                c = Compte.objects.create(email=email, name=nom, empreinte=empreinte)
+        except IntegrityError:
+            raise Refus("un compte existe déjà avec cet email", 409)
+        r = JsonResponse({"user": {"name": nom, "email": email}})
+        ouvrir_session(r, c.id)
+        return r
+
+    if action == "login":
+        email = email_propre(b.get("email"))
+        mdp = b.get("password")[:200] if isinstance(b.get("password"), str) else ""
+        if essais_compte(email, 15) >= 8 or essais_compte("ip:" + ip, 15) >= 30:
+            raise Refus("trop d'essais, réessaie dans 15 minutes", 429)
+        c = Compte.objects.filter(email=email).first()
+        ok = verifier_mdp(mdp, c.empreinte if c else FACTICE)
+        if not c or not ok:
+            with transaction.atomic():
+                noter_essai_compte(email, "ip:" + ip)
+            raise Refus("email ou mot de passe incorrect", 401)
+        sql("delete from app_login_fail where email = %s", [email])
+        sql("delete from app_sessions where expires_at < now()")
+        sql("delete from app_login_fail where at < now() - interval '1 day'")
+        r = JsonResponse({"user": {"name": c.name, "email": email}})
+        ouvrir_session(r, c.id)
+        return r
+
+    if action == "logout":
+        r = JsonResponse({"ok": True})
+        fermer_session(request, r)
+        return r
+
+    raise Refus("action inconnue")

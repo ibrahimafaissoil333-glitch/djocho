@@ -14,4 +14,9 @@ const out = await minify(src, {
 fs.mkdirSync("public", { recursive: true });
 fs.writeFileSync("public/index.html", out);
 fs.copyFileSync("logo.webp", "public/logo.webp");
+// PWA : manifeste, service worker et icônes de l'appli
+fs.copyFileSync("pwa/manifest.webmanifest", "public/manifest.webmanifest");
+fs.copyFileSync("pwa/sw.js", "public/sw.js");
+fs.mkdirSync("public/icones", { recursive: true });
+for (const f of fs.readdirSync("pwa/icones")) fs.copyFileSync(`pwa/icones/${f}`, `public/icones/${f}`);
 console.log(`index.html : ${Buffer.byteLength(src)} -> ${Buffer.byteLength(out)} octets`);

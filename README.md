@@ -21,22 +21,37 @@ Le projet est né d'une vraie question entre amis : **qui apporte quoi ?**
   qui a payé (le site ne touche jamais à l'argent)
 - **Partage sur WhatsApp** du lien et, séparément, du code d'accès
 - **Synchronisation** automatique toutes les 3 secondes entre les téléphones
+- **Invités identifiés** (prénom et nom) : on voit qui a ajouté quoi, qui s'en occupe et qui a cotisé
+- **Bilan PDF** de la sortie : texte et photos, texte seulement ou photos seulement
+- **Application installable (PWA)** : Djocho s'ajoute à l'écran d'accueil du téléphone et s'ouvre en plein écran,
+  même sans réseau
 
 ## Technologies
 
 | Partie | Outil |
 |---|---|
-| Interface | HTML, CSS, JavaScript (sans framework) |
-| Serveur | Fonctions Node.js (`api/`) hébergées sur Vercel |
-| Base de données | PostgreSQL (Neon) |
+| Interface | HTML, CSS, JavaScript (sans framework), PWA (manifeste + service worker) |
+| Serveur | **Python / Django** (`djocho_site/`, `sorties/`), hébergé sur Vercel |
+| Base de données | PostgreSQL (Neon), modèles Django sur les tables existantes |
 
 ```
 Navigateur ──fetch──> /api/auth    (comptes organisateurs)
                       /api/events  (mes sorties : créer, modifier, cotisation, code d'accès)
                       /api/djocho  (la liste d'une sortie, par son lien et son code)
                       /api/types   (les types de sorties et leurs rubriques)
-                           └──SQL──> PostgreSQL
+                           └──Django (ORM + SQL paramétré)──> PostgreSQL
 ```
+
+Organisation du code Django :
+
+| Fichier | Rôle |
+|---|---|
+| `sorties/models.py` | les tables (comptes, sorties, lignes, participants, paiements) |
+| `sorties/vues_comptes.py` | inscription, connexion, déconnexion |
+| `sorties/vues_sorties.py` | les sorties de l'organisateur, cotisation, code d'accès |
+| `sorties/vues_liste.py` | la liste d'une sortie (code d'accès, réponses, photos) |
+| `sorties/securite.py` | en-têtes de sécurité, sessions, limites d'essais |
+| `pwa/` | manifeste, service worker et icônes de l'application |
 
 ## Sécurité
 
@@ -50,15 +65,21 @@ Navigateur ──fetch──> /api/auth    (comptes organisateurs)
 - Écritures en JSON du même site seulement ; en-têtes de sécurité (CSP, HSTS, X-Frame-Options…) dans `vercel.json`.
 - Aucun secret dans le code : l'adresse de la base est lue dans une variable d'environnement.
 
-## Lancer le projet
+## Lancer le projet en local
 
-Le site est une page `index.html` et des fonctions serveur dans `api/`. Il suffit d'une base PostgreSQL
-et d'un compte Vercel (voir ci-dessous).
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+npm install && npm run build          # prépare la page et les fichiers de l'appli dans public/
+psql "$DATABASE_URL" -f schema.sql    # une seule fois, sur une base vide
+export DATABASE_URL="postgres://utilisateur:motdepasse@hote/base"
+python manage.py runserver
+```
 
 ## Installer sa propre version
 
 1. Créer une base PostgreSQL et y exécuter `schema.sql`.
-2. Importer ce dépôt dans Vercel.
+2. Importer ce dépôt dans Vercel (Python est détecté grâce à `requirements.txt`).
 3. Ajouter la variable d'environnement `DATABASE_URL` (l'adresse de connexion de la base).
 4. Déployer.
 

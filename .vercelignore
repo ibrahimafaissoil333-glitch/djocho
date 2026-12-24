@@ -4,3 +4,6 @@ migrations
 README.md
 .gitignore
 package-lock.json
+manage.py
+djvenv
+__pycache__
