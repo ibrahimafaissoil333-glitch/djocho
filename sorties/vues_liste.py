@@ -95,7 +95,7 @@ def nombre(d):
 def instantane(sortie, compte):
     """Tout ce qu'il faut pour afficher la liste, lu d'un seul coup (même transaction)."""
     with transaction.atomic():
-        e = Sortie.objects.get(id=sortie.id)
+        e = Sortie.objects.select_related("owner").get(id=sortie.id)
         elements = list(Element.objects.filter(sortie_id=sortie.id).order_by("created_at", "id")
                         .defer("photo")
                         .annotate(has_photo=ExpressionWrapper(Q(photo__isnull=False), output_field=BooleanField())))
@@ -110,6 +110,8 @@ def instantane(sortie, compte):
         "pay_part": nombre(e.pay_part), "pay_link": e.pay_link,
         "pay_link_at": e.pay_link_at.isoformat().replace("+00:00", "Z") if e.pay_link_at else None,
         "is_owner": est_organisateur,
+        # Qui organise : prénom et photo de profil (montrés au groupe), jamais l'email.
+        "owner_name": e.owner.name, "owner_avatar": e.owner.avatar,
     }
     if est_organisateur:
         event["access_code"] = sortie.access_code   # le code n'est montré qu'à l'organisateur

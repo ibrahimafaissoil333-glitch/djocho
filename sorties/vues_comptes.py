@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 
 from .models import Compte, Session
-from .outils import Refus, empreinte_mdp, texte, verifier_mdp
+from .outils import Refus, empreinte_mdp, image, texte, verifier_mdp
 from .securite import (api, compte_connecte, corps_json, essais_compte, fermer_session, ip_client,
                        noter_essai_compte, ouvrir_session, sql)
 
@@ -15,6 +15,10 @@ EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 # Empreinte factice (mot de passe aléatoire jamais utilisé) : la réponse prend le même temps,
 # que l'email existe ou non. Un pirate ne peut pas deviner quels emails ont un compte.
 FACTICE = empreinte_mdp(secrets.token_urlsafe(18))
+
+
+def profil(c):
+    return {"name": c.name, "email": c.email, "avatar": c.avatar}
 
 
 def email_propre(v):
@@ -36,7 +40,7 @@ def mot_de_passe(v):
 def auth(request):
     if request.method == "GET":
         c = compte_connecte(request)
-        return JsonResponse({"user": {"name": c.name, "email": c.email} if c else None})
+        return JsonResponse({"user": profil(c) if c else None})
 
     b = corps_json(request)
     ip = ip_client(request)
@@ -55,7 +59,7 @@ def auth(request):
                 c = Compte.objects.create(email=email, name=nom, empreinte=empreinte)
         except IntegrityError:
             raise Refus("un compte existe déjà avec cet email", 409)
-        r = JsonResponse({"user": {"name": nom, "email": email}})
+        r = JsonResponse({"user": profil(c)})
         ouvrir_session(r, c.id)
         return r
 
@@ -73,9 +77,25 @@ def auth(request):
         sql("delete from app_login_fail where email = %s", [email])
         sql("delete from app_sessions where expires_at < now()")
         sql("delete from app_login_fail where at < now() - interval '1 day'")
-        r = JsonResponse({"user": {"name": c.name, "email": email}})
+        r = JsonResponse({"user": profil(c)})
         ouvrir_session(r, c.id)
         return r
+
+    if action == "profile":
+        # Mon profil : prénom et photo (la photo est vue par les invités de mes sorties).
+        c = compte_connecte(request)
+        if not c:
+            raise Refus("connecte-toi d'abord", 401)
+        champs = []
+        if "name" in b:
+            c.name = texte(b.get("name"), 40, "Prénom", True)
+            champs.append("name")
+        if "avatar" in b:
+            c.avatar = None if b.get("avatar") is None else image(b.get("avatar"), 150000)
+            champs.append("avatar")
+        if champs:
+            c.save(update_fields=champs)
+        return JsonResponse({"user": profil(c)})
 
     if action == "logout":
         r = JsonResponse({"ok": True})

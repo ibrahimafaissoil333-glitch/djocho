@@ -16,6 +16,7 @@ class Compte(models.Model):
     email = models.TextField(unique=True)
     name = models.TextField()
     empreinte = models.TextField(db_column="pass")
+    avatar = models.TextField(null=True)   # photo de profil (facultative)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

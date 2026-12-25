@@ -6,6 +6,7 @@ create table app_users (
   email text not null unique check (length(email) between 3 and 200),
   name text not null check (length(name) between 1 and 40),
   pass text not null,                       -- empreinte scrypt, jamais le mot de passe en clair
+  avatar text check (avatar is null or length(avatar) <= 150000),   -- photo de profil (facultative)
   created_at timestamptz not null default now()
 );
 

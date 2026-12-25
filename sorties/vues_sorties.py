@@ -40,7 +40,7 @@ def events(request):
                    (select coalesce(sum(1 + p.accompagnants), 0)::int from event_participants p where p.event_id = e.id)
               from events e where e.owner_id = %s order by e.created_at desc""", [compte.id])
         cles = ["id", "slug", "access_code", "titre", "date_event", "lieu", "type", "nb_items", "nb_pers"]
-        return JsonResponse({"user": {"name": compte.name, "email": compte.email},
+        return JsonResponse({"user": {"name": compte.name, "email": compte.email, "avatar": compte.avatar},
                              "events": [dict(zip(cles, l)) for l in lignes]})
 
     b = corps_json(request)
