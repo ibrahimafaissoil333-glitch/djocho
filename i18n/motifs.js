@@ -1,0 +1,55 @@
+/* Phrases avec une partie qui change (nombre, prénom, rubrique…).
+   Chaque motif : [expression, {en, ar, zh}] ; $1, $2… reprennent les parties qui changent.
+   T(x) traduit un morceau (ex : le nom d'une rubrique) avec le dictionnaire. */
+const T = x => { const d = I18N[LANG]; const k = String(x).trim(); return (d && d[k]) || x; };
+const TP = x => { const d = I18N.en; const k = String(x).trim(); return (d && d[k]) || x; };   // pour le PDF
+const pl = (n, un, plusieurs) => Number(n) > 1 ? plusieurs : un;
+I18N_RE.push(
+  [/^(\d+) pers\.$/, {en:"$1 ppl", ar:"$1 أشخاص", zh:"$1 人"}],
+  [/^(\d+) pers\. · (\d+) éléments?$/, {en:(m,a,b)=>`${a} ppl · ${b} item${pl(b,"","s")}`, ar:"$1 أشخاص · $2 عناصر", zh:"$1 人 · $2 项"}],
+  [/^(\d+) sorties?$/, {en:(m,n)=>`${n} outing${pl(n,"","s")}`, ar:"$1 خرجات", zh:"$1 个活动"}],
+  [/^(\d+) personnes?$/, {en:(m,n)=>`${n} ${pl(n,"person","people")}`, ar:"$1 أشخاص", zh:"$1 人"}],
+  [/^(\d+) éléments?$/, {en:(m,n)=>`${n} item${pl(n,"","s")}`, ar:"$1 عناصر", zh:"$1 项"}],
+  [/^(\d+) sur (\d+) pris en charge$/, {en:"$1 of $2 taken care of", ar:"$1 من $2 تم التكفّل بها", zh:"已负责 $1 / $2"}],
+  [/^(\d+)\/(\d+) pris en charge$/, {en:"$1/$2 taken care of", ar:"$1/$2 تم التكفّل بها", zh:"已负责 $1/$2"}],
+  [/^(Viennent|Pas sûrs|Ne viennent pas) · (\d+)$/, {en:(m,l,n)=>`${T(l)} · ${n}`, ar:(m,l,n)=>`${T(l)} · ${n}`, zh:(m,l,n)=>`${T(l)} · ${n}`}],
+  [/^Code d'accès : (\d+)$/, {en:"Access code: $1", ar:"رمز الدخول: $1", zh:"访问码：$1"}],
+  [/^Ajouter dans (.+)…$/, {en:(m,c)=>`Add to ${T(c)}…`, ar:(m,c)=>`أضف إلى ${T(c)}…`, zh:(m,c)=>`添加到${T(c)}…`}],
+  [/^A payé (.+) €$/, {en:"Paid €$1", ar:"دفع $1 €", zh:"已付 $1 €"}],
+  [/^Annuler le paiement de (.+?) \?$/, {en:"Cancel $1's payment?", ar:"إلغاء دفعة $1؟", zh:"撤销 $1 的付款？"}],
+  [/^Annuler le paiement de (.+)$/, {en:"Cancel $1's payment", ar:"إلغاء دفعة $1", zh:"撤销 $1 的付款"}],
+  [/^Supprimer « (.*) » et toute sa liste \? Le lien ne marchera plus\.$/, {en:"Delete “$1” and its whole list? The link will stop working.", ar:"حذف «$1» وكل قائمتها؟ لن يعمل الرابط بعد الآن.", zh:"删除「$1」及其整个清单？链接将失效。"}],
+  [/^Supprimer « (.*) » \?$/, {en:(m,x)=>`Delete “${T(x)}”?`, ar:(m,x)=>`حذف «${T(x)}»؟`, zh:(m,x)=>`删除「${T(x)}」？`}],
+  [/^Modifier (.+)$/, {en:(m,x)=>`Edit ${T(x)}`, ar:(m,x)=>`تعديل ${T(x)}`, zh:(m,x)=>`编辑 ${T(x)}`}],
+  [/^Retirer (.+?)$/, {en:(m,x)=>`Remove ${T(x)}`, ar:(m,x)=>`إزالة ${T(x)}`, zh:(m,x)=>`移除 ${T(x)}`}],
+  [/^(.+) a été retiré$/, {en:"$1 has been removed", ar:"تمت إزالة $1", zh:"$1 已被移除"}],
+  [/^(.+) disparaît de la liste des participants\.$/, {en:"$1 disappears from the participant list.", ar:"سيختفي $1 من قائمة المشاركين.", zh:"$1 将从参与者名单中消失。"}],
+  [/^L'ancien code ne marche plus\. (.+) ne peut plus ouvrir la liste\.\s+Envoie le nouveau code aux personnes qui restent \(pas dans un groupe où (.+) se trouve\)\.$/,
+    {en:"The old code no longer works. $1 can no longer open the list. Send the new code to the people who remain (not in a group where $2 is).",
+     ar:"الرمز القديم لم يعد يعمل. لم يعد بإمكان $1 فتح القائمة. أرسل الرمز الجديد إلى الباقين (ليس في مجموعة يوجد فيها $2).",
+     zh:"旧访问码已失效。$1 无法再打开清单。把新访问码发给留下的人（不要发到有 $2 的群里）。"}],
+  [/^Changer aussi le code d'accès, pour que (.+) ne puisse plus ouvrir la liste\. Tu enverras le nouveau code aux autres\.?$/,
+    {en:"Also change the access code, so that $1 can no longer open the list. You'll send the new code to the others.", ar:"غيّر رمز الدخول أيضًا كي لا يتمكن $1 من فتح القائمة. سترسل الرمز الجديد إلى الآخرين.", zh:"同时更改访问码，让 $1 无法再打开清单。你再把新访问码发给其他人。"}],
+  [/^Le bilan est un fichier PDF\. Il y a (\d+) photos? dans cette sortie\.$/, {en:(m,n)=>`The summary is a PDF file. There ${pl(n,"is","are")} ${n} photo${pl(n,"","s")} in this outing.`, ar:"الملخص ملف PDF. يوجد $1 صور في هذه الخرجة.", zh:"汇总是一个 PDF 文件。这个活动里有 $1 张照片。"}],
+  [/^(.+) · ajoute autant de détails que tu veux, tout est facultatif sauf le nom\.$/, {en:(m,c)=>`${T(c)} · add as many details as you like, everything is optional except the name.`, ar:(m,c)=>`${T(c)} · أضف ما تشاء من التفاصيل، كل شيء اختياري ما عدا الاسم.`, zh:(m,c)=>`${T(c)} · 想加多少细节都可以，除了名称其他都可选。`}],
+  [/^Cotisation · (.+)$/, {en:"Contribution · $1", ar:"المساهمة · $1", zh:"分摊费用 · $1"}],
+  [/^Salut (.+) 👋$/, {en:"Hi $1 👋", ar:"مرحبًا $1 👋", zh:"你好 $1 👋"}],
+  [/^Salut (.+)$/, {en:"Hi $1", ar:"مرحبًا $1", zh:"你好 $1"}],
+  [/^Validé par (.+)$/, {en:"Ticked by $1", ar:"حدّده $1", zh:"$1 已勾选"}],
+  [/^, pas sur Djocho\.( Lien ajouté par l'organisateur le (.+)\.)?$/, {en:(m,a,d)=>`, not on Djocho.${a?` Link added by the organiser on ${d}.`:""}`, ar:(m,a,d)=>`، وليس على Djocho.${a?` أضاف المنظّم الرابط في ${d}.`:""}`, zh:(m,a,d)=>`，不在 Djocho 上。${a?`链接由组织者于 ${d} 添加。`:""}`}],
+  [/^Hors ligne — (.+) \(nouvel essai automatique\)$/, {en:"Offline — $1 (retrying automatically)", ar:"غير متصل — $1 (إعادة المحاولة تلقائيًا)", zh:"离线 —— $1（自动重试中）"}],
+  [/^J-(\d+) avant l'événement$/, {en:"$1 days to go", ar:"باقي $1 أيام على الحدث", zh:"距活动还有 $1 天"}],
+  [/^reçus · (\d+) paiements?( · (.+) € par personne)?$/, {en:(m,n,a,p)=>`received · ${n} payment${pl(n,"","s")}${a?` · €${p} per person`:""}`, ar:(m,n,a,p)=>`مستلمة · ${n} دفعات${a?` · ${p} € للشخص`:""}`, zh:(m,n,a,p)=>`已收 · ${n} 笔付款${a?` · 每人 ${p} €`:""}`}],
+  [/^(.+) € versés \/ (.+) € prévus$/, {en:"€$1 paid / €$2 planned", ar:"$1 € مدفوعة / $2 € متوقعة", zh:"已付 $1 € / 计划 $2 €"}],
+  [/^(.+) manquant$/, {en:(m,c)=>`${T(c)} missing`, ar:(m,c)=>`${T(c)} مفقود`, zh:(m,c)=>`缺少${T(c)}`}],
+  [/^(.+) trop long \((\d+) caractères max\)$/, {en:(m,c,n)=>`${T(c)} too long (${n} characters max)`, ar:(m,c,n)=>`${T(c)} طويل جدًا (${n} حرفًا كحد أقصى)`, zh:(m,c,n)=>`${T(c)}太长（最多 ${n} 个字符）`}],
+  [/^(.+) invalide$/, {en:(m,c)=>`invalid ${T(c).toLowerCase()}`, ar:(m,c)=>`${T(c)} غير صالح`, zh:(m,c)=>`${T(c)}无效`}],
+  [/^(\d+) photo\(s\) n'ont pas pu être chargées\. Réessaie avec une bonne connexion\.$/, {en:"$1 photo(s) couldn't be loaded. Try again with a good connection.", ar:"تعذّر تحميل $1 صورة. أعد المحاولة باتصال جيد.", zh:"有 $1 张照片无法加载。请在网络良好时重试。"}],
+  // --- bilan PDF (anglais) ---
+  [/^(.+) — (vient|pas sûr|ne vient pas|n'a pas répondu)( \(\+\d+\))?$/, {en:(m,n,s,a)=>`${n} — ${TP(s)}${a||""}`, ar:(m,n,s,a)=>`${n} — ${TP(s)}${a||""}`, zh:(m,n,s,a)=>`${n} — ${TP(s)}${a||""}`}],
+  [/^(Viennent|Pas sûrs|Ne viennent pas) \((\d+)\) : (.*)$/, {en:(m,l,n,r)=>`${TP(l)} (${n}): ${r}`, ar:(m,l,n,r)=>`${TP(l)} (${n}): ${r}`, zh:(m,l,n,r)=>`${TP(l)} (${n}): ${r}`}],
+  [/^Cotisation : a payé (.+) €$/, {en:"Contribution: paid €$1", ar:"Contribution: paid €$1", zh:"Contribution: paid €$1"}],
+  [/^Préparation : (\d+) % \((\d+) sur (\d+) lignes prises en charge\)$/, {en:"Preparation: $1% ($2 of $3 items taken care of)", ar:"Preparation: $1% ($2 of $3 items taken care of)", zh:"Preparation: $1% ($2 of $3 items taken care of)"}],
+  [/^(.+) € reçus$/, {en:"€$1 received", ar:"€$1 received", zh:"€$1 received"}],
+  [/^(.+) — photos$/, {en:(m,t)=>`${TP(t)} — photos`, ar:(m,t)=>`${TP(t)} — photos`, zh:(m,t)=>`${TP(t)} — photos`}]
+);

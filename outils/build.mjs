@@ -3,8 +3,24 @@
 // Le code lisible reste dans index.html, à la racine du dépôt.
 import fs from "node:fs";
 import { minify } from "html-minifier-terser";
+import { minify as minJs } from "terser";
 
-const src = fs.readFileSync("index.html", "utf8");
+import crypto from "node:crypto";
+// Langues : un fichier par langue (public/i18n/en.js, ar.js, zh.js), chargé seulement si on la choisit.
+const dico = JSON.parse(fs.readFileSync("i18n/dictionnaire.json", "utf8"));
+const motifs = fs.readFileSync("i18n/motifs.js", "utf8");
+const langues = { en: 0, ar: 1, zh: 2 };
+fs.mkdirSync("public/i18n", { recursive: true });
+let empreinte = crypto.createHash("sha1");
+for (const [l, i] of Object.entries(langues)) {
+  const d = {}; for (const k in dico) d[k] = dico[k][i];
+  const code = `(()=>{Object.assign(I18N.${l},${JSON.stringify(d)});\n${motifs}\n})();`;
+  const petit = (await minJs(code, { compress: true, mangle: true })).code;
+  fs.writeFileSync(`public/i18n/${l}.js`, petit);
+  empreinte.update(petit);
+}
+const versionLangues = empreinte.digest("hex").slice(0, 10);
+const src = fs.readFileSync("index.html", "utf8").replace("__I18N_V__", versionLangues);
 const out = await minify(src, {
   collapseWhitespace: true,
   removeComments: true,

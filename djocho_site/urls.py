@@ -12,5 +12,5 @@ urlpatterns = [
     # Pages (en local ; en ligne, l'hébergeur les sert lui-même)
     path("", vues_pages.accueil),
     re_path(r"^e/[A-Za-z0-9]{1,20}$", vues_pages.accueil),
-    re_path(r"^(?P<nom>logo\.webp|manifest\.webmanifest|sw\.js|icones/[a-z0-9-]+\.png)$", vues_pages.fichier),
+    re_path(r"^(?P<nom>logo\.webp|manifest\.webmanifest|sw\.js|icones/[a-z0-9-]+\.png|i18n/[a-z]{2}\.js)$", vues_pages.fichier),
 ]

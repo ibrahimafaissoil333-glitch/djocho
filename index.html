@@ -440,10 +440,32 @@ body{background:var(--bg)}
 .avatar-edit .ico{width:12px; height:12px}
 .avatar.big{width:84px; height:84px; font-size:26px; background:var(--soft); color:var(--hero2); border:3px solid #fff; box-shadow:var(--shadow-s)}
 .avatar.sm{width:28px; height:28px; font-size:11px; border-width:1.5px}
+.profile-row{width:100%; display:flex; align-items:center; gap:12px; border:none; background:var(--soft); border-radius:18px; padding:12px 14px; margin:4px 0 16px; text-align:left; font-family:inherit; color:var(--ink)}
+.profile-row b{display:block; font-size:16px} .profile-row small{display:block; color:var(--muted); font-weight:600; font-size:12.5px; margin-top:2px}
+.profile-row > span:nth-child(2){flex:1; min-width:0}
+.profile-mod{display:inline-flex; align-items:center; gap:5px; background:#fff; color:var(--hero2); font-weight:800; font-size:12.5px; padding:7px 11px; border-radius:20px}
+.avatar.mid{width:54px; height:54px; font-size:18px; background:#fff; color:var(--hero2); border:2px solid #fff}
+.avatar.huge{width:168px; height:168px; font-size:52px; background:var(--soft); color:var(--hero2); border:4px solid #fff; box-shadow:var(--shadow)}
+.photo-view{display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:6px 0 18px}
+.photo-view b{font-size:19px; margin-top:8px} .photo-view small{color:var(--muted); font-weight:600}
+.photo-acts{display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:10px}
+.photo-acts button{border:none; background:var(--soft); border-radius:18px; padding:14px 8px; display:flex; flex-direction:column; align-items:center; gap:8px; font-weight:700; font-size:12.5px; color:var(--ink); font-family:inherit}
+.photo-acts button .ico{width:22px; height:22px; color:var(--hero2)}
+.photo-acts .danger .ico,.photo-acts .danger{color:#c92a2a}
+.crop-box{display:flex; justify-content:center; margin:6px 0 12px}
+.crop-box canvas{border-radius:18px; touch-action:none; background:#0d2b2e; cursor:grab}
+.crop-zoom{display:flex; align-items:center; gap:10px; margin:0 6px 16px; color:var(--muted)}
+.crop-zoom input{flex:1; accent-color:var(--hero2)}
+.set-list{display:flex; flex-direction:column; background:var(--soft); border-radius:18px; overflow:hidden; margin-top:6px}
+.set-list button{border:none; background:none; display:flex; align-items:center; gap:12px; padding:15px 16px; font-weight:700; font-size:14.5px; color:var(--ink); text-align:left; font-family:inherit; border-top:1px solid #e3ecec}
+.set-list button:first-child{border-top:none}
+.set-list button span{flex:1} .set-list button small{color:var(--muted); font-weight:700} .set-list .ico{color:var(--hero2)}
+.set-list .danger,.set-list .danger .ico{color:#c92a2a}
 .profile-top{display:flex; align-items:center; gap:16px; margin:6px 0 12px}
 .profile-btns{display:flex; flex-direction:column; gap:8px; flex:1}
 .profile-btns button{display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:14px; padding:11px}
 .organizer{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13.5px; font-weight:600; opacity:.95}
+.badge-admin{background:#fff; color:var(--hero2); font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; border-radius:20px}
 .hello h1{font-family:'Bricolage Grotesque',sans-serif; font-size:21px; margin:0; line-height:1.1}
 .hello small{display:block; font-size:12.5px; opacity:.85; font-weight:600; margin-top:2px}
 .hello > div{min-width:0; flex:1}
@@ -492,7 +514,17 @@ body{background:var(--bg)}
 .btn-full,.btn-primary{background:linear-gradient(160deg,var(--hero2),var(--hero3))}
 .btn-full{border-radius:16px; padding:15px}
 .sheet{border-radius:28px 28px 0 0; padding:12px 20px calc(env(safe-area-inset-bottom) + 24px)}
-.sheet::before{content:""; display:block; width:42px; height:5px; border-radius:5px; background:#d5e2e2; margin:0 auto 14px}
+.sheet::before{content:""; display:block; width:42px; height:5px; border-radius:5px; background:#d5e2e2; margin:0 auto 6px}
+.sheet-top{display:flex; align-items:center; margin:0 -6px 8px; min-height:36px}
+.sheet-back{border:none; background:var(--soft); color:var(--hero2); border-radius:20px; padding:7px 14px 7px 9px; font-weight:800; font-size:13.5px;
+  display:inline-flex; align-items:center; gap:4px; font-family:inherit}
+.sheet.locked .sheet-top{display:none}
+.minibar{position:fixed; top:0; left:0; right:0; z-index:35; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  background:linear-gradient(160deg,var(--hero1),var(--hero2)); color:#fff; transform:translateY(-110%); transition:transform .2s ease; box-shadow:0 6px 18px rgba(6,63,68,.18)}
+.minibar.on{transform:none}
+.minibar b{flex:1; text-align:center; font-family:'Bricolage Grotesque',sans-serif; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mround{width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.16); color:#fff; border:none; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto}
+.mround.ghost{visibility:hidden}
 .sheet-btns button{border-radius:15px}
 .gate-top{text-align:center}
 .gate-body{max-width:460px; margin:-52px auto 0; padding:0 16px 60px; text-align:left}
@@ -532,6 +564,8 @@ body{background:var(--bg)}
   .sheet{border-radius:28px; max-height:86vh}
   .sheet::before{display:none}
 }
+[dir=rtl] .ico-flip,[dir=rtl] .round .ico,[dir=rtl] .mround .ico,[dir=rtl] .sheet-back .ico,[dir=rtl] .new-btn > .ico,[dir=rtl] .set-list .ico:last-child{transform:scaleX(-1)}
+.i18n-wait body{visibility:hidden}
 </style>
 </head>
 <body>
@@ -561,6 +595,7 @@ body{background:var(--bg)}
 <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 5"/><path d="m3 12 1.5 1.5L7 11"/><path d="m3 18 1.5 1.5L7 17"/><path d="M11 6h10M11 12h10M11 18h10"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
@@ -596,6 +631,74 @@ body{background:var(--bg)}
 <div class="status" id="status"><span class="dot"></span> Connexion…</div>
 
 <script>
+/* ============================================================
+   LANGUES : français (par défaut), anglais, arabe, chinois.
+   Le site est écrit en français ; chaque texte affiché est traduit à l'écran
+   à partir du dictionnaire (I18N). Les textes écrits par les gens (titres,
+   lignes, prénoms…) ne sont pas touchés, sauf les suggestions de Djocho.
+   ============================================================ */
+const LANGS = {fr:{nom:"Français", loc:"fr-FR"}, en:{nom:"English", loc:"en-GB"}, ar:{nom:"العربية", loc:"ar", rtl:true}, zh:{nom:"中文", loc:"zh-CN"}};
+let LANG = (()=>{ try{ const l=localStorage.getItem('djocho_lang'); return LANGS[l] ? l : 'fr'; }catch(e){ return 'fr'; } })();
+let LOC_FORCE = null;
+const LOC = () => LOC_FORCE || LANGS[LANG].loc;
+/* Le bilan PDF est en français, ou en anglais pour les autres langues : on charge l'anglais si besoin. */
+function chargerAnglais(){
+  if(LANG==='fr' || LANG==='en' || Object.keys(I18N.en).length) return Promise.resolve();
+  return new Promise(res=>{ const sc=document.createElement('script'); sc.src=`/i18n/en.js?v=${I18N_V}`; sc.onload=res; sc.onerror=res; document.head.appendChild(sc); });
+}
+const I18N = {en:{}, ar:{}, zh:{}}, I18N_RE = [];
+const I18N_V = "__I18N_V__";
+const TR_SKIP = new Set(["SCRIPT","STYLE","TEXTAREA","INPUT","SELECT","svg","use","CANVAS"]);
+const TR_COLLECT = (()=>{ try{ return localStorage.getItem('djocho_i18n_collect')==='1'; }catch(e){ return false; } })();
+window.__trSeen = new Set();
+function trSeen(k){ if(!window.__trSeen.has(k)){ window.__trSeen.add(k); if(typeof window.__trk==='function') window.__trk(k); } }
+function confirmTr(m){ return confirm(tr(m)); }
+function tr(s){
+  if(typeof s!=="string") return s;
+  const k = s.trim();
+  if(!k || !/[A-Za-zÀ-ÿ]/.test(k)) return s;
+  if(TR_COLLECT) trSeen(k);
+  if(LANG==='fr') return s;
+  const d = I18N[LANG];
+  if(d && Object.prototype.hasOwnProperty.call(d,k)) return s.replace(k, d[k]);
+  for(const [re, m] of I18N_RE){ const r = m[LANG]; if(r!==undefined && re.test(k)) return s.replace(k, k.replace(re, r)); }
+  return s;
+}
+function trNode(root){
+  if(LANG==='fr' && !TR_COLLECT) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT, {acceptNode(n){
+    if(n.nodeType===1) return (TR_SKIP.has(n.nodeName) || n.closest && n.closest('[data-notr]')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+    return NodeFilter.FILTER_ACCEPT; }});
+  if(root.nodeType===1) trAttrs(root);
+  let n; while((n = w.nextNode())){ const v=n.nodeValue, t=tr(v); if(t!==v) n.nodeValue=t; }
+  if(root.querySelectorAll) root.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(trAttrs);
+}
+function trAttrs(el){
+  if(el.closest && el.closest('[data-notr]')) return;
+  for(const a of ['placeholder','aria-label','title','alt']){ const v=el.getAttribute && el.getAttribute(a); if(v){ const t=tr(v); if(t!==v) el.setAttribute(a,t); } }
+}
+function startI18n(){
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANGS[LANG].rtl ? 'rtl' : 'ltr';
+  if(LANG==='fr' && !TR_COLLECT) return;
+  if(LANG!=='fr'){
+    // Le dictionnaire de la langue choisie est chargé à part (les autres n'alourdissent pas la page).
+    document.documentElement.classList.add('i18n-wait');
+    const fin = () => { document.documentElement.classList.remove('i18n-wait'); trNode(document.body); };
+    const sc = document.createElement('script'); sc.src = `/i18n/${LANG}.js?v=${I18N_V}`; sc.onload = fin; sc.onerror = fin;
+    document.head.appendChild(sc); setTimeout(fin, 4000);
+  }
+  trNode(document.body);
+  new MutationObserver(list=>{ for(const m of list){
+    if(m.type==='characterData'){ const n=m.target, v=n.nodeValue, t=tr(v); if(t!==v && !(n.parentElement && n.parentElement.closest('[data-notr]'))) n.nodeValue=t; }
+    else m.addedNodes.forEach(n=>{ if(n.nodeType===3){ const v=n.nodeValue, t=tr(v); if(t!==v && !(n.parentElement && n.parentElement.closest('[data-notr]'))) n.nodeValue=t; } else if(n.nodeType===1 && !TR_SKIP.has(n.nodeName)) trNode(n); });
+  }}).observe(document.body, {childList:true, subtree:true, characterData:true});
+}
+function setLang(l){ if(!LANGS[l]) return; try{ localStorage.setItem('djocho_lang', l); }catch(e){} location.reload(); }
+function langSheet(){
+  openSheet(`<h3>${ic('globe')} Langue</h3>
+    <div class="set-list">${Object.entries(LANGS).map(([k,v])=>`<button onclick="setLang('${k}')" data-notr><span>${v.nom}</span>${k===LANG?ic('check','sm'):""}</button>`).join("")}</div>`);
+}
 /* ============================================================
    DJOCHO — la liste partagée du groupe
    - L'organisateur crée un compte, puis ses sorties.
@@ -650,8 +753,14 @@ async function call(url, body, extra){
 const eventUrl = s => location.origin + "/e/" + s;
 /* Partage : sur téléphone, la feuille de partage du système s'ouvre (WhatsApp, puis on choisit
    la personne ou le groupe) et le message part AVEC le lien. Sinon, WhatsApp avec le message déjà écrit. */
-const linkMsg = (titre, s) => `${titre} — on s'organise sur DJOCHO ! Ouvre la liste ici : ${eventUrl(s)}\nJe t'envoie le code d'accès à part.`;
-const codeMsg = (titre, code) => `Code d'accès pour « ${titre} » sur DJOCHO : ${code}`;
+const MSG = {
+  fr:{lien:(t,u)=>`${t} — on s'organise sur DJOCHO ! Ouvre la liste ici : ${u}\nJe t'envoie le code d'accès à part.`, code:(t,c)=>`Code d'accès pour « ${t} » sur DJOCHO : ${c}`},
+  en:{lien:(t,u)=>`${t} — let's get organised on DJOCHO! Open the list here: ${u}\nI'll send you the access code separately.`, code:(t,c)=>`Access code for “${t}” on DJOCHO: ${c}`},
+  ar:{lien:(t,u)=>`${t} — لننظّم الأمر على DJOCHO! افتح القائمة من هنا: ${u}\nسأرسل لك رمز الدخول على حدة.`, code:(t,c)=>`رمز الدخول إلى «${t}» على DJOCHO: ${c}`},
+  zh:{lien:(t,u)=>`${t} —— 一起在 DJOCHO 上安排吧！在这里打开清单：${u}\n访问码我单独发给你。`, code:(t,c)=>`DJOCHO 上「${t}」的访问码：${c}`},
+};
+const linkMsg = (titre, s) => MSG[LANG].lien(titre, eventUrl(s));
+const codeMsg = (titre, code) => MSG[LANG].code(titre, code);
 async function shareText(text){
   if(navigator.share){
     try{ await navigator.share({text}); return; }
@@ -707,14 +816,14 @@ const metaOf = cat => ((TYPES[ev.type]||{}).meta||{})[cat] || DEFAULT_META;
 const hasF = (m,f) => (m.fields||[]).includes(f);
 const splitNames = s => String(s||"").split(",").map(x=>x.trim()).filter(Boolean);
 function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return "lien"; } }
-function fmtShort(v){ const d=new Date(v); return isNaN(d)?"":d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}); }
+function fmtShort(v){ const d=new Date(v); return isNaN(d)?"":d.toLocaleDateString(LOC(),{day:'numeric',month:'long'}); }
 async function copy(text){
   try{ await navigator.clipboard.writeText(text); toast("Copié", true); }
   catch(e){ prompt("Copie :", text); }
 }
 function fmtDate(v){
   const d=new Date(v); if(isNaN(d)) return v;
-  return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 }
 
 /* ============================================================
@@ -760,7 +869,7 @@ function renderHome(msg){
         <div><b class="n">3</b><span><b>Chacun ajoute ce qu'il apporte</b>, sans créer de compte. Sans le code, personne ne peut ouvrir votre liste, même avec le lien.</span></div>
       </div>
     </div>
-    <div class="foot"><button onclick="cookieBanner(true)">Gérer les cookies</button></div>
+    <div class="foot"><button onclick="langSheet()">${ic('globe','sm')} <span data-notr>${LANGS[LANG].nom}</span></button> · <button onclick="cookieBanner(true)">Gérer les cookies</button></div>
   </div>
   </div>`;
 }
@@ -797,7 +906,7 @@ function renderDashboard(){
       <button class="linkbtn desk-only" onclick="logout()">${ic('logout','sm')} Déconnexion</button>
     </div>
     <div class="hello">
-      <button class="avatar-btn" aria-label="Mon profil" onclick="compteSheet()">${avatarHtml(meUser.name, meUser.avatar)}<span class="avatar-edit">${ic('camera','sm')}</span></button>
+      <button class="avatar-btn" aria-label="Ma photo de profil" onclick="voirPhoto()">${avatarHtml(meUser.name, meUser.avatar)}</button>
       <div><h1>Salut ${esc(meUser.name)} 👋</h1><small>Tes sorties, leurs liens et leurs codes</small></div>
     </div>
     <div class="stats">
@@ -821,7 +930,7 @@ function renderDashboard(){
     meta.push(`${ic('users','sm')} ${e.nb_pers} pers. · ${e.nb_items} élément${e.nb_items>1?'s':''}`);
     html += `<div class="ev-card">
       <div class="ev-top"><span class="ev-ic">${ic(typeIc(e.type))}</span>
-        <div style="min-width:0"><div class="ev-type">${esc(typeLabel(e.type))}</div><h3>${esc(e.titre)}</h3></div></div>
+        <div style="min-width:0"><div class="ev-type">${esc(typeLabel(e.type))}</div><h3 data-notr>${esc(e.titre)}</h3></div></div>
       <div class="ev-meta">${meta.map(x=>`<span>${x}</span>`).join("")}</div>
       <div class="ev-link">${esc(eventUrl(e.slug))}</div>
       <div class="code-box">Code d'accès : <b>${esc(e.access_code)}</b>
@@ -836,7 +945,7 @@ function renderDashboard(){
       </div>
     </div>`;
   });
-  html += `</div><div class="foot"><button onclick="cookieBanner(true)">Gérer les cookies</button></div></div></div>`;
+  html += `</div><div class="foot"><button onclick="langSheet()">${ic('globe','sm')} <span data-notr>${LANGS[LANG].nom}</span></button> · <button onclick="cookieBanner(true)">Gérer les cookies</button></div></div></div>`;
   html += `<nav class="tabbar" aria-label="Navigation">
     <button class="on" onclick="scrollTo({top:0,behavior:'smooth'})">${ic('home')}<span>Sorties</span></button>
     <button class="fab" aria-label="Créer une sortie" onclick="newEvent()"><span class="fi">${ic('plus')}</span><span>Nouvelle</span></button>
@@ -844,44 +953,92 @@ function renderDashboard(){
   </nav>`;
   $('app').innerHTML=html;
 }
+/* Paramètres (onglet Compte) : mon profil en haut, puis le reste. */
 function compteSheet(){
-  openSheet(`<h3>${ic('user')} Mon profil</h3>
-    <div class="profile-top">
-      <div class="profile-pic">${avatarHtml(meUser.name, meUser.avatar, "big")}</div>
-      <div class="profile-btns">
-        <button class="btn-ghost" onclick="pickAvatar()">${ic('camera','sm')} ${meUser.avatar?"Changer ma photo":"Ajouter ma photo"}</button>
-        ${meUser.avatar?`<button class="btn-ghost" onclick="saveProfile({avatar:null},'Photo retirée')">Retirer la photo</button>`:""}
-      </div>
-    </div>
-    <p class="hint">Ta photo et ton prénom sont montrés aux invités de tes sorties (« Organisé par »). Ton email reste privé.</p>
-    <div class="field"><label for="pf-name">Prénom affiché</label>
+  openSheet(`<h3>${ic('user')} Paramètres</h3>
+    <button class="profile-row" onclick="voirPhoto()">
+      ${avatarHtml(meUser.name, meUser.avatar, "mid")}
+      <span><b>${esc(meUser.name)}</b><small>${esc(meUser.email||"")}</small></span>
+      ${ic('chev','sm')}
+    </button>
+    <div class="field"><label for="pf-name">Prénom affiché aux invités</label>
       <div class="id-row"><input id="pf-name" maxlength="40" value="${esc(meUser.name)}" style="flex:1" onkeydown="if(event.key==='Enter')saveName()">
       <button class="btn-primary" style="flex:0 0 auto;padding:0 18px;border-radius:14px" onclick="saveName()">Enregistrer</button></div></div>
-    <p class="hint" style="margin-top:-4px">${esc(meUser.email||"")}</p>
     <div class="err" id="pf-err"></div>
-    <div class="sheet-btns" style="flex-direction:column">
-      ${!enAppli()?`<button class="btn-ghost" onclick="closeSheet();guideInstall()">${ic('phone','sm')} Installer l'appli sur mon téléphone</button>`:""}
-      <button class="btn-ghost" onclick="closeSheet();cookieBanner(true)">Gérer les cookies</button>
-      <button class="btn-ghost" style="background:#fdecec;color:#c92a2a;display:inline-flex;align-items:center;justify-content:center;gap:8px" onclick="closeSheet();logout()">${ic('logout','sm')} Se déconnecter</button>
-      <button class="btn-ghost" onclick="closeSheet()">Fermer</button>
+    <div class="set-list">
+      ${!enAppli()?`<button onclick="guideInstall()">${ic('phone','sm')}<span>Installer l'appli sur mon téléphone</span>${ic('chev','sm')}</button>`:""}
+      <button onclick="langSheet()">${ic('globe','sm')}<span>Langue</span><small data-notr>${LANGS[LANG].nom}</small>${ic('chev','sm')}</button>
+      <button onclick="closeSheet();cookieBanner(true)">${ic('shield','sm')}<span>Gérer les cookies</span>${ic('chev','sm')}</button>
+      <button class="danger" onclick="closeSheet();logout()">${ic('logout','sm')}<span>Se déconnecter</span></button>
     </div>`);
 }
-/* Photo de profil : découpée en carré au centre, réduite à 320 px. */
-function squareImage(file, size, q){
-  return new Promise((res,rej)=>{ const r=new FileReader();
-    r.onerror=()=>rej(new Error("Image illisible"));
-    r.onload=()=>{ const img=new Image();
-      img.onerror=()=>rej(new Error("Image illisible"));
-      img.onload=()=>{ const c=Math.min(img.width,img.height), cv=document.createElement('canvas'); cv.width=cv.height=size;
-        cv.getContext('2d').drawImage(img,(img.width-c)/2,(img.height-c)/2,c,c,0,0,size,size); res(cv.toDataURL('image/jpeg',q)); };
-      img.src=r.result; };
-    r.readAsDataURL(file); });
+/* Ma photo en grand, et juste dessous : prendre, choisir, retirer. */
+function voirPhoto(){
+  openSheet(`<h3>${ic('user')} Ma photo de profil</h3>
+    <div class="photo-view">
+      ${avatarHtml(meUser.name, meUser.avatar, "huge")}
+      <b>${esc(meUser.name)}</b>
+      <small>${meUser.avatar?"C'est la photo que voient les invités de tes sorties.":"Pas encore de photo : les invités voient tes initiales."}</small>
+    </div>
+    <div class="photo-acts">
+      ${meUser.avatar?`<button onclick="closeSheet()">${ic('check')}<span>Garder la photo</span></button>`:""}
+      <button onclick="choisirPhoto(false)">${ic('image')}<span>${meUser.avatar?"Modifier la photo":"Choisir une photo"}</span></button>
+      <button onclick="choisirPhoto(true)">${ic('camera')}<span>Prendre une photo</span></button>
+    </div>
+    <div class="err" id="pf-err"></div>`);
 }
-function pickAvatar(){
+function choisirPhoto(camera){
   const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
-  inp.onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
-    try{ toast("Photo en cours…"); await saveProfile({avatar: await squareImage(f,320,.82)}, "Photo de profil enregistrée"); }catch(err){ toast(err.message); } };
+  if(camera) inp.setAttribute('capture','user');
+  inp.onchange=e=>{ const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader(); r.onerror=()=>toast("Image illisible");
+    r.onload=()=>{ const img=new Image(); img.onerror=()=>toast("Image illisible"); img.onload=()=>recadrer(img); img.src=r.result; };
+    r.readAsDataURL(f); };
   inp.click();
+}
+/* Cadrer la photo dans le rond : glisser pour déplacer, pincer ou curseur pour zoomer. */
+let crop=null;
+function recadrer(img){
+  openSheet(`<h3>${ic('camera')} Cadre ta photo</h3>
+    <p class="hint">Déplace la photo avec le doigt, zoome en pinçant ou avec le curseur.</p>
+    <div class="crop-box"><canvas id="crop-cv" width="280" height="280" aria-label="Cadrage de la photo"></canvas></div>
+    <div class="crop-zoom">${ic('image','sm')}<input id="crop-z" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom">${ic('image')}</div>
+    <div class="err" id="pf-err"></div>
+    <div class="sheet-btns"><button class="btn-ghost" onclick="voirPhoto()">Annuler</button><button class="btn-primary" onclick="validerCadre()">Valider</button></div>`);
+  const S=280, cv=$('crop-cv'), dpr=Math.min(3, devicePixelRatio||1);
+  cv.width=S*dpr; cv.height=S*dpr; cv.style.width=S+'px'; cv.style.height=S+'px';
+  crop={img, S, base:Math.max(S/img.width, S/img.height), z:1, ox:0, oy:0, dpr};
+  const borner=()=>{ const w=img.width*crop.base*crop.z, h=img.height*crop.base*crop.z;
+    const mx=Math.max(0,(w-S)/2), my=Math.max(0,(h-S)/2); crop.ox=Math.min(mx,Math.max(-mx,crop.ox)); crop.oy=Math.min(my,Math.max(-my,crop.oy)); };
+  const dessiner=()=>{ borner(); const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,S,S);
+    peindre(g,S); g.fillStyle='rgba(6,30,32,.55)'; g.beginPath(); g.rect(0,0,S,S); g.arc(S/2,S/2,S/2-6,0,Math.PI*2); g.fill('evenodd');
+    g.strokeStyle='#fff'; g.lineWidth=2; g.beginPath(); g.arc(S/2,S/2,S/2-6,0,Math.PI*2); g.stroke(); };
+  crop.dessiner=dessiner;
+  const pts=new Map(); let dist0=0, z0=1;
+  cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){ const [a,b]=[...pts.values()]; dist0=Math.hypot(a.x-b.x,a.y-b.y); z0=crop.z; } });
+  cv.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; const p=pts.get(e.pointerId);
+    if(pts.size===1){ crop.ox+=e.clientX-p.x; crop.oy+=e.clientY-p.y; }
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(dist0){ crop.z=Math.min(4,Math.max(1,z0*d/dist0)); $('crop-z').value=crop.z; } }
+    dessiner(); });
+  const fin=e=>{ pts.delete(e.pointerId); if(pts.size<2) dist0=0; };
+  cv.addEventListener('pointerup',fin); cv.addEventListener('pointercancel',fin);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); crop.z=Math.min(4,Math.max(1,crop.z*(e.deltaY<0?1.08:0.93))); $('crop-z').value=crop.z; dessiner(); },{passive:false});
+  $('crop-z').addEventListener('input',e=>{ crop.z=Number(e.target.value)||1; dessiner(); });
+  dessiner();
+}
+function peindre(g, taille){
+  const k=taille/crop.S, sc=crop.base*crop.z*k;
+  g.save(); g.translate(taille/2+crop.ox*k, taille/2+crop.oy*k); g.scale(sc,sc);
+  g.drawImage(crop.img, -crop.img.width/2, -crop.img.height/2); g.restore();
+}
+async function validerCadre(){
+  if(!crop) return;
+  const out=document.createElement('canvas'); out.width=out.height=320;
+  const g=out.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,320,320); peindre(g,320);
+  const data=out.toDataURL('image/jpeg',.85); crop=null;
+  await saveProfile({avatar:data}, "Photo de profil enregistrée");
 }
 function saveName(){
   const v=$('pf-name').value.replace(/\s+/g," ").trim();
@@ -892,8 +1049,9 @@ async function saveProfile(champs, msg){
   try{
     const r = await call('/api/auth', Object.assign({action:'profile'}, champs));
     meUser = Object.assign({}, meUser, r.user);
-    toast(msg, true); closeSheet();
+    toast(msg, true);
     if(myEvents) renderDashboard();
+    if("avatar" in champs) voirPhoto(); else closeSheet();
   }catch(err){ const e=$('pf-err'); if(e) e.textContent=err.message; else toast(err.message); }
 }
 /* Formulaire commun (création et modification) : type, titre, date, lieu, point de rendez-vous, infos du type. */
@@ -946,12 +1104,12 @@ async function creerSortie(){
 }
 async function deleteEvent(id){
   const e=myEvents.find(x=>x.id===id);
-  if(!confirm(`Supprimer « ${e?e.titre:''} » et toute sa liste ? Le lien ne marchera plus.`)) return;
+  if(!confirmTr(`Supprimer « ${e?e.titre:''} » et toute sa liste ? Le lien ne marchera plus.`)) return;
   try{ await call("/api/events",{action:"delete", id}); toast("Sortie supprimée"); loadDashboard(); }
   catch(err){ toast(err.message); }
 }
 async function regenCode(id){
-  if(!confirm("Créer un nouveau code ? L'ancien ne marchera plus : il faudra donner le nouveau à ton groupe.")) return;
+  if(!confirmTr("Créer un nouveau code ? L'ancien ne marchera plus : il faudra donner le nouveau à ton groupe.")) return;
   try{ const r=await call("/api/events",{action:"newCode", id}); toast("Nouveau code : "+r.code, true); loadDashboard(); }
   catch(e){ toast(e.message); }
 }
@@ -1042,7 +1200,7 @@ function showGate(msg){
     </form>
     <p class="hint" style="margin:16px 0 0;text-align:center;color:var(--muted);font-size:13.5px">Tu organises ta propre sortie ? <a href="/">Crée ton compte</a></p>
   </div>
-  <div class="foot"><button onclick="cookieBanner(true)">Gérer les cookies</button></div></div>`;
+  <div class="foot"><button onclick="langSheet()">${ic('globe','sm')} <span data-notr>${LANGS[LANG].nom}</span></button> · <button onclick="cookieBanner(true)">Gérer les cookies</button></div></div>`;
   setTimeout(()=>{ const i=$('code-in'); if(i) i.focus(); },50);
 }
 async function tryCode(){
@@ -1095,7 +1253,7 @@ function countdownText(){
 function headcount(){ return participants.filter(p=>(p.statut||'oui')==='oui').reduce((n,p)=>n+1+(p.accompagnants||0), 0); }
 /* Ma réponse sur ce téléphone : l'identifiant et le jeton secret qui me permet de la changer. */
 function myReply(){ try{ const r=JSON.parse(lsGet('djocho_p_'+SLUG)||"null"); return r && participants.some(p=>p.id===r.id) ? r : null; }catch(e){ return null; } }
-function money(v){ const n=Number(v)||0; return n.toLocaleString('fr-FR',{maximumFractionDigits:2}); }
+function money(v){ const n=Number(v)||0; return n.toLocaleString(LOC(),{maximumFractionDigits:2}); }
 
 function render(){
   if(!ready) return;
@@ -1116,9 +1274,9 @@ function render(){
       <button class="round" aria-label="Partager" onclick="shareText(linkMsg(ev.titre,SLUG))">${ic('share')}</button>
     </div>
     <div class="type-badge">${ic(typeIc(ev.type))} ${esc(typeLabel(ev.type))}</div>
-    <h1 class="wordmark ev-title">${esc(ev.titre||"DJOCHO")}</h1>
+    <h1 class="wordmark ev-title" data-notr>${esc(ev.titre||"DJOCHO")}</h1>
     ${evLine.length?`<div class="event-line">${evLine.join("")}</div>`:""}
-    ${ev.owner_name?`<div class="organizer">${avatarHtml(ev.owner_name, ev.owner_avatar, "sm")}<span>Organisé par <b>${esc(ev.owner_name)}</b></span></div>`:""}
+    ${ev.owner_name?`<div class="organizer">${avatarHtml(ev.owner_name, ev.owner_avatar, "sm")}<b>${esc(ev.owner_name)}</b><span class="badge-admin">Admin</span></div>`:""}
     ${ev.is_owner&&ev.access_code?`<div class="hero-code"><span class="owner-code">${ic('key','sm')} Code d'accès : ${esc(ev.access_code)}</span><button class="edit-ev" onclick="changeCodeHere()">${ic('shield','sm')} Changer le code</button></div>`:""}
     <div class="gauge">
       <div class="gauge-top">
@@ -1130,6 +1288,11 @@ function render(){
     </div>
   </div></header>
 
+  <div class="minibar" id="minibar" aria-hidden="true">
+    ${ev.is_owner?`<a class="mround" href="/" aria-label="Mes sorties">${ic('back')}</a>`:`<span class="mround ghost"></span>`}
+    <b data-notr>${esc(ev.titre||"DJOCHO")}</b>
+    <button class="mround" aria-label="Partager" onclick="shareText(linkMsg(ev.titre,SLUG))">${ic('share')}</button>
+  </div>
   <div class="wrap app-body">
     <div class="qa">
       <button onclick="shareText(linkMsg(ev.titre,SLUG))"><span class="qi c2">${ic('share')}</span>Partager le lien</button>
@@ -1253,8 +1416,9 @@ function render(){
   $('app').innerHTML = html;
   for(const id in keep){ const el=$(id); if(el) el.value=keep[id]; }
   if(focusId){ const el=$(focusId); if(el){ el.focus(); try{ el.setSelectionRange(caret,caret); }catch(e){} } }
-  markTab();
+  markTab(); markMini();
 }
+function markMini(){ const m=$('minibar'); if(m) m.classList.toggle('on', scrollY>170); }
 /* Barre d'onglets : va à la section, et montre où on se trouve. */
 function goSec(id){
   const el=$(id); if(!el) return;
@@ -1268,7 +1432,7 @@ function markTab(){
   if(!cur) cur='sec-liste';
   bar.querySelectorAll('[data-sec]').forEach(b=>b.classList.toggle('on', b.dataset.sec===cur));
 }
-addEventListener('scroll', ()=>{ if(!markTab.t){ markTab.t=requestAnimationFrame(()=>{ markTab.t=0; markTab(); }); } }, {passive:true});
+addEventListener('scroll', ()=>{ if(!markTab.t){ markTab.t=requestAnimationFrame(()=>{ markTab.t=0; markTab(); markMini(); }); } }, {passive:true});
 function dismissHelp(){ helpSeen=true; lsSet('djocho_help_seen','1'); render(); }
 
 async function quickAdd(ci){
@@ -1351,12 +1515,12 @@ function viewPhoto(id){
     </div>`);
 }
 async function removePhoto(id){
-  if(!confirm("Retirer cette photo ?")) return;
+  if(!confirmTr("Retirer cette photo ?")) return;
   if(await act('setPhoto',{id, photo:null},"Photo retirée")) closeSheet();
 }
 async function delItem(id){
   const it=items.find(x=>x.id===id);
-  if(confirm(`Supprimer « ${it?it.nom:''} » ?`)) await act('deleteItem',{id},"Supprimé");
+  if(confirmTr(`Supprimer « ${it?it.nom:''} » ?`)) await act('deleteItem',{id},"Supprimé");
 }
 function pickPhoto(id){
   if(!ev.is_owner && !idDone){ ensureIdentity(); return; }
@@ -1470,7 +1634,7 @@ function rdvPanel(){
   const t = TYPES[ev.type] || {details:[]};
   const det = ev.details || {};
   const tiles = [];
-  if(ev.date_event) tiles.push(["Heure", new Date(ev.date_event).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})]);
+  if(ev.date_event) tiles.push(["Heure", new Date(ev.date_event).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})]);
   (t.details||[]).forEach(f=>{ if(det[f.k]) tiles.push([f.label, det[f.k]]); });
   if(!ev.lieu && !ev.rdv && !tiles.length){
     return ev.is_owner ? `<div class="panel"><div class="panel-head">${ic('pin')}<h2>Rendez-vous</h2></div>
@@ -1564,7 +1728,7 @@ async function savePaid(){
 }
 async function delPayment(id){
   const p=payments.find(x=>x.id===id);
-  if(confirm(`Annuler le paiement de ${p?p.nom:''} ?`)) await act('deletePayment',{id},"Paiement annulé");
+  if(confirmTr(`Annuler le paiement de ${p?p.nom:''} ?`)) await act('deletePayment',{id},"Paiement annulé");
 }
 function toLocalInput(v){
   if(!v) return ""; const d=new Date(v); if(isNaN(d)) return "";
@@ -1580,6 +1744,8 @@ function ensureIdentity(){
 }
 let idChoice = "oui";
 function askIdentity(){
+  // Déjà ouverte : on ne la redessine pas (sinon ce qui est écrit serait effacé).
+  if($('overlay').classList.contains('on') && $('id-pre')) return;
   const mine = myReply(); const p = mine ? participants.find(x=>x.id===mine.id) : null;
   const parts = String((p && p.nom) || me || "").trim().split(/\s+/);
   const pre = parts.shift() || "", nom = parts.join(" ");
@@ -1600,7 +1766,7 @@ function askIdentity(){
       ${ev.is_owner?`<button class="btn-ghost" onclick="closeSheet()">Plus tard</button>`:""}
       <button class="btn-primary" onclick="saveIdentity()">C'est parti</button>
     </div>`);
-  sheetLocked = !ev.is_owner;
+  if(!ev.is_owner) lockSheet();
 }
 function pickId(v){
   idChoice=v;
@@ -1652,6 +1818,23 @@ function pdfCharW(ch, bold){
   if(ch !== ch.toLowerCase()) return bold ? .72 : .68;
   return bold ? .58 : .54;
 }
+function trPdf(s){
+  if(typeof s!=="string" || LANG==='fr') return s;
+  const d=I18N.en, k=s.trim();
+  if(TR_COLLECT) trSeen(k);
+  if(d[k]) return d[k];
+  const i=k.indexOf(" : ");
+  if(i>0 && d[k.slice(0,i)]) return d[k.slice(0,i)] + ": " + k.slice(i+3);
+  let out = null;
+  for(const [re,m] of I18N_RE){ if(m.en!==undefined && re.test(k)){ out = k.replace(re, m.en); break; } }
+  if(out===null && i>0) out = k;
+  if(out===null) out = k;
+  // morceaux qui reviennent dans les lignes du bilan
+  out = out.replace(/^\[fait\] /, "[done] ").replace(/^\[à prévoir\] /, "[to plan] ")
+           .replace(/ — ([^;·()]+?)(?=( ;|$| ·| \())/g, (m0,c)=> d[c.trim()] ? " — "+d[c.trim()] : m0)
+           .replace("voir à la fin du bilan", "see the end of the summary").replace("ajoutée par", "added by");
+  return out===k ? s : out;
+}
 function makePdf(){
   const W = 595, H = 842, M = 48, BOTTOM = 56, pages = [], images = [];
   let cur, y;
@@ -1677,6 +1860,7 @@ function makePdf(){
   const P = {
     text(s, o = {}){
       const size = o.size || 10.5, bold = !!o.bold, x = M + (o.indent || 0), col = o.color || "0.063 0.192 0.184";
+      s = trPdf(s);
       for(const l of wrap(s, size, bold, W - M - x)){
         if(y - size < BOTTOM) newPage();
         y -= size * 1.25;
@@ -1685,6 +1869,7 @@ function makePdf(){
     },
     space(n){ y -= n; },
     band(title, right){
+      title = trPdf(title); right = trPdf(right);
       if(y - 40 < BOTTOM) newPage();
       y -= 24;
       cur.push(`0.039 0.439 0.459 rg ${M} ${y.toFixed(1)} ${W - 2 * M} 20 re f`);
@@ -1724,7 +1909,7 @@ function makePdf(){
       objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
       objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
       pages.forEach((ops, i) => {
-        const foot = `${footer} · page ${i + 1}/${n}`;
+        const foot = `${footer} · ${trPdf('page')} ${i + 1}/${n}`;
         const stream = ops.concat(`BT /F1 8.5 Tf 0.42 0.5 0.49 rg ${M} 30 Td (${pdfStr(foot)}) Tj ET`).join("\n");
         objs[5 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${6 + i * 2} 0 R >>`;
         objs[6 + i * 2] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
@@ -1778,6 +1963,8 @@ async function downloadBilan(mode){
   if(!ready){ toast("Patiente, la liste se charge"); return; }
   if(bilanBusy) return;
   bilanBusy = true;
+  await chargerAnglais();
+  if(LANG!=='fr') LOC_FORCE = 'en-GB';
   try{
     const withPhoto = mode === "texte" ? [] : items.filter(i => i.has_photo);
     if(withPhoto.length){ toast("Préparation du bilan et des photos…"); await loadMedia(); }
@@ -1875,22 +2062,22 @@ async function downloadBilan(mode){
       for(const it of withPhoto){
         const src = media[it.id + ":" + it.photo_v]; if(!src) continue;
         const j = await photoJpeg(src); if(!j) continue;
-        list.push(Object.assign(j, {caption: `${it.nom} — ${it.categorie.toLowerCase()}` + (it.photo_by ? ` · photo de ${it.photo_by}` : "")}));
+        list.push(Object.assign(j, {caption: `${it.nom} — ${it.categorie.toLowerCase()}` + (it.photo_by ? ` · ${trPdf('photo de')} ${it.photo_by}` : "")}));
       }
       if(list.length){ P.band("PHOTOS", `${list.length}`); P.space(6); P.photos(list); }
       else if(mode === "photos") P.text("Aucune photo n'a pu être chargée.", {color: muted});
       if(list.length < withPhoto.length) P.text(`${withPhoto.length - list.length} photo(s) n'ont pas pu être chargées. Réessaie avec une bonne connexion.`, {color: muted, size: 9.5});
     }
 
-    const now = new Date().toLocaleString("fr-FR", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"});
-    const blob = P.build(`Djocho · bilan créé le ${now}`);
+    const now = new Date().toLocaleString(LOC(), {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"});
+    const blob = P.build(`Djocho · ${trPdf('bilan créé le')} ${now}`);
     const name = "Djocho-" + (mode === "photos" ? "photos-" : "bilan-") + (ev.titre || "sortie").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + ".pdf";
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     toast("Bilan téléchargé", true);
   }catch(e){ console.error(e); toast("Impossible de créer le bilan"); }
-  finally{ bilanBusy = false; }
+  finally{ bilanBusy = false; LOC_FORCE = null; }
 }
 
 /* Juste après la création : proposer tout de suite d'envoyer le lien et le code. */
@@ -1908,7 +2095,7 @@ function showReady(){
 }
 /* Changer le code depuis la page de la sortie (organisateur). */
 async function changeCodeHere(){
-  if(!confirm("Créer un nouveau code ? L'ancien ne marchera plus : il faudra donner le nouveau à ton groupe.")) return;
+  if(!confirmTr("Créer un nouveau code ? L'ancien ne marchera plus : il faudra donner le nouveau à ton groupe.")) return;
   try{
     const r = await call("/api/events", {action: "newCode", id: ev.id});
     await sync(true);
@@ -1925,11 +2112,42 @@ async function changeCodeHere(){
 /* ============================================================
    Interface commune
 ============================================================ */
-function openSheet(html, keepScroll){ sheetLocked=false; const sc=$('sheet').scrollTop; $('sheet').innerHTML=html; $('overlay').classList.add('on');
+/* Fenêtres (en bas sur téléphone) : bouton Retour, bouton retour du téléphone, glisser pour fermer. */
+let sheetPushed=false, ignorePop=false;
+function openSheet(html, keepScroll){ sheetLocked=false; const sc=$('sheet').scrollTop;
+  $('sheet').classList.remove('locked');
+  $('sheet').innerHTML=`<div class="sheet-top"><button class="sheet-back" aria-label="Retour" onclick="closeSheet()">${ic('back','sm')}<span>Retour</span></button></div>`+html;
+  if(!$('overlay').classList.contains('on') && !sheetPushed){ try{ history.pushState({djochoSheet:1}, ""); sheetPushed=true; }catch(e){} }
+  $('overlay').classList.add('on');
   if(keepScroll){ $('sheet').scrollTop=sc; return; }
   $('sheet').scrollTop=0;
   const f=document.querySelector('#sheet input:not([type=checkbox])'); if(f && !document.querySelector('#sheet .types')) setTimeout(()=>f.focus(),50); }
-function closeSheet(){ $('overlay').classList.remove('on'); }
+function closeSheet(depuisRetour){
+  $('overlay').classList.remove('on'); $('sheet').classList.remove('locked');
+  if(sheetPushed && !depuisRetour){ sheetPushed=false; ignorePop=true; try{ history.back(); }catch(e){ ignorePop=false; } }
+}
+function lockSheet(){ sheetLocked=true; $('sheet').classList.add('locked'); }
+addEventListener('popstate', ()=>{
+  if(ignorePop){ ignorePop=false; return; }
+  if(!$('overlay').classList.contains('on')) return;
+  if(sheetLocked){ try{ history.pushState({djochoSheet:1}, ""); }catch(e){} return; }   // fenêtre obligatoire : on reste
+  sheetPushed=false; closeSheet(true);
+});
+/* Gestes : glisser la fenêtre vers le bas pour la fermer ; dans l'appli installée,
+   glisser depuis le bord gauche pour revenir (comme les autres applis). */
+(function(){
+  let x0=0, y0=0, depuisBord=false, surFenetre=false;
+  addEventListener('touchstart', e=>{ const t=e.touches[0]; x0=t.clientX; y0=t.clientY;
+    depuisBord = x0 < 24; surFenetre = !!e.target.closest('#sheet') && $('sheet').scrollTop <= 0; }, {passive:true});
+  addEventListener('touchend', e=>{ const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0;
+    const ouverte=$('overlay').classList.contains('on');
+    if(ouverte && !sheetLocked && surFenetre && dy>90 && Math.abs(dx)<70){ closeSheet(); return; }
+    if(depuisBord && dx>80 && Math.abs(dy)<70 && enAppli()){
+      if(ouverte){ if(!sheetLocked) closeSheet(); }
+      else if(SLUG && ev && ev.is_owner) location.href="/";
+    }
+  }, {passive:true});
+})();
 $('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay' && !sheetLocked) closeSheet(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !sheetLocked) closeSheet(); });
 function toast(msg, ok){
@@ -1955,6 +2173,7 @@ function setStatus(ok, err){
 /* ============================================================
    Démarrage
 ============================================================ */
+startI18n();
 cookieBanner(false);
 if(SLUG){
   loadTypes().then(()=>sync(true));
