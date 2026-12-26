@@ -2,7 +2,7 @@
    - La page et les icônes sont gardées sur le téléphone : l'appli s'ouvre même sans réseau.
    - Toujours le réseau d'abord : dès qu'il y a internet, on a la dernière version.
    - Les données (/api/…) ne sont JAMAIS gardées : la liste, les codes et les comptes restent sur le serveur. */
-const VERSION = "djocho-v2";
+const VERSION = "djocho-v3";
 const COQUILLE = ["/", "/logo.webp", "/manifest.webmanifest", "/icones/icone-192.png", "/icones/icone-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -35,4 +35,22 @@ self.addEventListener("fetch", (e) => {
       return r;
     }).catch(() => caches.match(req)));
   }
+});
+
+// Rappels : afficher la notification envoyée par le serveur, et ouvrir la sortie quand on appuie dessus.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: "Djocho", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Djocho", {
+    body: d.body || "", icon: "/icones/icone-192.png", badge: "/icones/icone-192.png",
+    tag: d.tag || "djocho", data: { url: d.url || "/" }, lang: "fr",
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((liste) => {
+    for (const c of liste) { if (c.url === url && "focus" in c) return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

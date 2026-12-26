@@ -97,6 +97,42 @@ def auth(request):
             c.save(update_fields=champs)
         return JsonResponse({"user": profil(c)})
 
+    if action in ("changePassword", "changeEmail", "deleteAccount"):
+        # Réglages sensibles : il faut être connecté ET redonner son mot de passe actuel.
+        c = compte_connecte(request)
+        if not c:
+            raise Refus("connecte-toi d'abord", 401)
+        if essais_compte("compte:" + str(c.id), 15) >= 8:
+            raise Refus("trop d'essais, réessaie dans 15 minutes", 429)
+        mdp = b.get("password")[:200] if isinstance(b.get("password"), str) else ""
+        if not verifier_mdp(mdp, c.empreinte):
+            noter_essai_compte("compte:" + str(c.id))
+            raise Refus("mot de passe actuel incorrect", 403)
+
+        if action == "changePassword":
+            c.empreinte = empreinte_mdp(mot_de_passe(b.get("new_password")))
+            with transaction.atomic():
+                c.save(update_fields=["empreinte"])
+                Session.objects.filter(compte=c).delete()   # déconnecte tous les autres appareils
+            r = JsonResponse({"user": profil(c)})
+            ouvrir_session(r, c.id)                        # on reste connecté sur celui-ci
+            return r
+
+        if action == "changeEmail":
+            email = email_propre(b.get("email"))
+            if Compte.objects.filter(email=email).exclude(id=c.id).exists():
+                raise Refus("un compte existe déjà avec cet email", 409)
+            c.email = email
+            c.save(update_fields=["email"])
+            return JsonResponse({"user": profil(c)})
+
+        # Supprimer le compte : ses sorties, leurs listes, réponses et paiements partent avec (cascade).
+        with transaction.atomic():
+            sql("delete from app_users where id = %s", [c.id])
+        r = JsonResponse({"ok": True})
+        fermer_session(request, r)
+        return r
+
     if action == "logout":
         r = JsonResponse({"ok": True})
         fermer_session(request, r)

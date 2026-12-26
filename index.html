@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DJOCHO — la liste partagée du groupe</title>
-<meta name="description" content="Organise un pique-nique, une randonnée, un ciné ou un anniversaire : crée ta sortie, donne le rendez-vous, partage le lien sur WhatsApp, et chacun dit ce qu'il apporte.">
+<meta name="description" content="Organise un pique-nique, une randonnée, un ciné ou un anniversaire : crée ta sortie, donne le rendez-vous, partage le lien sur tes messageries et réseaux sociaux, et chacun dit ce qu'il apporte.">
 <meta name="theme-color" content="#0a7075">
 <link rel="icon" type="image/webp" href="/logo.webp">
 <link rel="apple-touch-icon" href="/icones/apple-180.png">
@@ -83,9 +83,9 @@ input,textarea{font-family:inherit; font-size:16px}
 .countdown .ico{width:15px; height:15px}
 
 /* ---------- Encart « comment ça marche » ---------- */
-.help{background:#fff; border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow);
+.help{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow);
   margin-top:16px; padding:16px 16px 14px; position:relative}
-.help-x{position:absolute; top:10px; right:10px; border:none; background:#f4efe4; width:28px; height:28px;
+.help-x{position:absolute; top:10px; right:10px; border:none; background:var(--soft); width:28px; height:28px;
   border-radius:8px; color:var(--muted); display:flex; align-items:center; justify-content:center}
 .help-x .ico{width:15px; height:15px}
 .help-title{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; font-size:15px; margin-bottom:12px}
@@ -104,7 +104,7 @@ input,textarea{font-family:inherit; font-size:16px}
 .panel-head h2{font-family:'Bricolage Grotesque',sans-serif; font-size:16px; margin:0; flex:1}
 .headcount{background:var(--ink); color:#fff; font-weight:700; font-size:13px; padding:4px 12px; border-radius:20px}
 .people{display:flex; flex-wrap:wrap; gap:8px; padding:0 16px 14px}
-.chip{display:inline-flex; align-items:center; gap:7px; background:#f4efe4; border-radius:20px;
+.chip{display:inline-flex; align-items:center; gap:7px; background:var(--soft); border-radius:20px;
   padding:5px 6px 5px 5px; font-size:13.5px; font-weight:600}
 .chip .av{width:24px; height:24px; border-radius:50%; background:var(--brand); color:#fff;
   display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800}
@@ -127,7 +127,7 @@ input,textarea{font-family:inherit; font-size:16px}
 .item{display:flex; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid var(--line)}
 .item.done{background:#f2f9f3}
 .check{flex:0 0 auto; width:26px; height:26px; border-radius:8px; border:2px solid var(--line);
-  background:#fff; display:flex; align-items:center; justify-content:center; color:#fff; padding:0}
+  background:var(--card); display:flex; align-items:center; justify-content:center; color:#fff; padding:0}
 .check .ico{width:16px; height:16px; stroke-width:3; opacity:0}
 .item.done .check{background:var(--ok); border-color:var(--ok)}
 .item.done .check .ico{opacity:1}
@@ -135,7 +135,7 @@ input,textarea{font-family:inherit; font-size:16px}
 .item-name{font-weight:600; font-size:15px; line-height:1.25}
 .item.done .item-name{text-decoration:line-through; color:var(--muted)}
 .item-sub{display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap}
-.qty{background:#f4efe4; color:var(--ink); font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px}
+.qty{background:var(--soft); color:var(--ink); font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px}
 .money{background:#fff4e0; color:#b45309; font-size:12px; font-weight:700; padding:2px 9px; border-radius:20px;
   display:inline-flex; align-items:center; gap:5px}
 .money .ico{width:13px; height:13px}
@@ -144,7 +144,7 @@ input,textarea{font-family:inherit; font-size:16px}
   display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800}
 .thumb{width:44px; height:44px; border-radius:10px; object-fit:cover; flex:0 0 auto}
 .row-btns{display:flex; gap:4px; flex:0 0 auto}
-.ib{border:none; background:#f4efe4; width:32px; height:32px; border-radius:9px; color:var(--muted);
+.ib{border:none; background:var(--soft); width:32px; height:32px; border-radius:9px; color:var(--muted);
   display:flex; align-items:center; justify-content:center}
 .ib .ico{width:16px; height:16px}
 .ib:active{transform:scale(.92)}
@@ -158,21 +158,21 @@ input,textarea{font-family:inherit; font-size:16px}
 .mchip .ico{width:13px; height:13px; flex:0 0 auto}
 a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 .players{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px}
-.players span{background:#f4efe4; border-radius:20px; padding:3px 9px 3px 3px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:5px}
+.players span{background:var(--soft); border-radius:20px; padding:3px 9px 3px 3px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:5px}
 .players span i{font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px}
 .thumb{cursor:pointer}
-.photo-big{width:100%; max-height:60vh; object-fit:contain; border-radius:14px; background:#f4efe4; display:block; margin-bottom:12px}
+.photo-big{width:100%; max-height:60vh; object-fit:contain; border-radius:14px; background:var(--soft); display:block; margin-bottom:12px}
 .photo-row{display:flex; align-items:center; gap:10px; margin-bottom:13px}
 .photo-row img{width:56px; height:56px; border-radius:12px; object-fit:cover}
-.photo-row button,.pos-btn{border:none; background:#f4efe4; color:var(--ink); font-weight:700; font-size:13px; padding:9px 12px; border-radius:10px}
-.field select{width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:12px; background:#fbfaf6; font:inherit; font-size:16px; color:var(--ink)}
+.photo-row button,.pos-btn{border:none; background:var(--soft); color:var(--ink); font-weight:700; font-size:13px; padding:9px 12px; border-radius:10px}
+.field select{width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:12px; background:var(--soft); font:inherit; font-size:16px; color:var(--ink)}
 .row2{display:flex; gap:8px; align-items:flex-end}
 .row2 .field{flex:1; min-width:0}
 .pick-players{display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 12px}
-.pick-players label{display:inline-flex; align-items:center; gap:6px; background:#f4efe4; border-radius:20px; padding:6px 10px; font-size:13px; font-weight:600}
+.pick-players label{display:inline-flex; align-items:center; gap:6px; background:var(--soft); border-radius:20px; padding:6px 10px; font-size:13px; font-weight:600}
 .pick-players input{width:16px; height:16px; margin:0}
 .rsvp{display:grid; gap:8px; margin-bottom:14px}
-.rsvp button{border:2px solid var(--line); background:#fff; border-radius:13px; padding:13px; font-weight:800; font-size:15px; text-align:left;
+.rsvp button{border:2px solid var(--line); background:var(--card); border-radius:13px; padding:13px; font-weight:800; font-size:15px; text-align:left;
   display:flex; align-items:center; gap:10px; color:var(--ink)}
 .rsvp button.on{border-color:var(--brand); background:#e7f7f8}
 .rsvp .dotc{width:12px; height:12px; border-radius:50%; flex:0 0 auto}
@@ -184,8 +184,8 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 
 .cat-empty{padding:16px; color:var(--muted); font-size:13.5px; text-align:center; border-top:1px solid var(--line)}
 
-.add-row{display:flex; gap:8px; padding:12px 16px; background:#fbfaf6; border-top:1px solid var(--line)}
-.add-row input{flex:1; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:11px; background:#fff}
+.add-row{display:flex; gap:8px; padding:12px 16px; background:var(--soft); border-top:1px solid var(--line)}
+.add-row input{flex:1; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:11px; background:var(--card)}
 .add-row .add-btn{flex:0 0 auto; border:none; background:var(--brand); color:#fff;
   padding:0 15px; border-radius:11px; display:flex; align-items:center; justify-content:center}
 .add-row .add-btn .ico{width:20px; height:20px; stroke-width:2.6}
@@ -212,12 +212,12 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 .sheet p.hint{margin:0 0 16px; color:var(--muted); font-size:13.5px}
 .field{margin-bottom:13px}
 .field label{display:block; font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:5px}
-.field input,.field textarea{width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:12px; background:#fbfaf6}
+.field input,.field textarea{width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:12px; background:var(--soft)}
 .field textarea{min-height:64px; resize:vertical}
 .sheet-btns{display:flex; gap:10px; margin-top:8px}
 .sheet-btns button{flex:1; border:none; padding:14px; border-radius:13px; font-weight:800; font-size:15px}
 .btn-primary{background:var(--brand); color:#fff}
-.btn-ghost{background:#f4efe4; color:var(--ink)}
+.btn-ghost{background:var(--soft); color:var(--ink)}
 
 /* ---------- Status ---------- */
 .status{position:fixed; bottom:0; left:0; right:0; text-align:center; font-size:11.5px; padding:6px;
@@ -232,9 +232,9 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 .home-top p{max-width:460px; margin:10px auto 0; font-size:15px; line-height:1.45; opacity:.95}
 .card{background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:20px; margin-top:16px}
 .card h2{font-family:'Bricolage Grotesque',sans-serif; font-size:19px; margin:0 0 12px}
-.tabs{display:flex; gap:6px; background:#f4efe4; border-radius:12px; padding:4px; margin-bottom:14px}
+.tabs{display:flex; gap:6px; background:var(--soft); border-radius:12px; padding:4px; margin-bottom:14px}
 .tabs button{flex:1; border:none; background:none; padding:10px; border-radius:9px; font-weight:700; color:var(--muted)}
-.tabs button.on{background:#fff; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tabs button.on{background:var(--card); color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .btn-full{width:100%; border:none; padding:14px; border-radius:13px; font-weight:800; font-size:15px; background:var(--brand); color:#fff}
 .err{color:#c92a2a; font-size:13.5px; font-weight:600; min-height:18px; margin:4px 0 8px}
 .steps3{display:grid; gap:10px; margin-top:4px}
@@ -247,14 +247,15 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 .ev-card{background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); margin-top:12px; padding:16px}
 .ev-card h3{margin:0; font-family:'Bricolage Grotesque',sans-serif; font-size:17px}
 .ev-meta{color:var(--muted); font-size:13px; margin-top:4px; display:flex; flex-wrap:wrap; gap:4px 12px}
-.ev-link{margin-top:10px; background:#f4efe4; border-radius:10px; padding:8px 10px; font-size:12.5px; font-weight:600;
+.ev-link{margin-top:10px; background:var(--soft); border-radius:10px; padding:8px 10px; font-size:12.5px; font-weight:600;
   word-break:break-all; color:var(--brand-deep)}
 .ev-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
 .ev-actions a,.ev-actions button{border:none; text-decoration:none; padding:9px 12px; border-radius:10px; font-weight:700; font-size:13px;
   display:inline-flex; align-items:center; gap:6px; cursor:pointer}
 .b-open{background:var(--brand); color:#fff}
-.b-wa{background:#25d366; color:#fff}
-.b-copy{background:#f4efe4; color:var(--ink)}
+.b-wa{background:linear-gradient(160deg,#0a7075,#12a5b7); color:#fff}
+.b-wa.b-code,.btn-primary.btn-code{background:linear-gradient(160deg,#0b5e63,#0e8a91)}
+.b-copy{background:var(--soft); color:var(--ink)}
 .b-del{background:#fff0f0; color:#c92a2a}
 .empty-big{text-align:center; color:var(--muted); padding:26px 10px; font-size:14px}
 .top-nav{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px}
@@ -266,11 +267,11 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 .gate h1{font-family:'Bricolage Grotesque',sans-serif; margin:6px 0 4px}
 .gate p{color:var(--muted); font-size:14px; line-height:1.45}
 .code-in{width:100%; font-size:30px; letter-spacing:12px; text-align:center; padding:14px; border:2px solid var(--line);
-  border-radius:14px; background:#fff; font-family:'Bricolage Grotesque',sans-serif; margin:12px 0 6px}
+  border-radius:14px; background:var(--card); font-family:'Bricolage Grotesque',sans-serif; margin:12px 0 6px}
 .code-box{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; background:#fff7e6; border:1px solid #ffe1a6;
   border-radius:10px; padding:8px 10px; font-size:13px}
 .code-box b{font-family:'Bricolage Grotesque',sans-serif; font-size:20px; letter-spacing:3px; color:var(--ink)}
-.code-box button{border:none; background:#fff; border-radius:8px; padding:6px 10px; font-weight:700; font-size:12.5px; cursor:pointer}
+.code-box button{border:none; background:var(--card); border-radius:8px; padding:6px 10px; font-weight:700; font-size:12.5px; cursor:pointer}
 .cookie{position:fixed; left:12px; right:12px; bottom:12px; z-index:70; max-width:560px; margin:0 auto; background:#10312f; color:#fff;
   border-radius:16px; padding:14px 16px; box-shadow:0 10px 30px rgba(0,0,0,.3); font-size:13.5px; line-height:1.45}
 .cookie b{display:block; font-size:14.5px; margin-bottom:4px}
@@ -284,7 +285,7 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
   font-size:12.5px; font-weight:700}
 /* ---------- Types de sortie, rendez-vous, cotisation ---------- */
 .types{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:14px}
-.types button{border:2px solid var(--line); background:#fff; border-radius:12px; padding:10px 4px; font-weight:700; font-size:12.5px;
+.types button{border:2px solid var(--line); background:var(--card); border-radius:12px; padding:10px 4px; font-weight:700; font-size:12.5px;
   display:flex; flex-direction:column; align-items:center; gap:5px; color:var(--ink); min-height:64px}
 .types button .ico{width:22px; height:22px; color:var(--brand-deep)}
 .types button.on{border-color:var(--brand); background:#e7f7f8}
@@ -300,9 +301,9 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 .rdv-btns a{height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:6px;
   font-weight:700; font-size:14px; text-decoration:none}
 .rdv-btns .go{background:var(--ink); color:#fff}
-.rdv-btns .map{background:#f4efe4; color:var(--ink)}
+.rdv-btns .map{background:var(--soft); color:var(--ink)}
 .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:8px; margin-top:12px}
-.tile{background:#fbfaf6; border:1px solid var(--line); border-radius:12px; padding:8px 10px}
+.tile{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:8px 10px}
 .tile span{display:block; font-size:11px; font-weight:800; letter-spacing:.05em; color:var(--muted); text-transform:uppercase}
 .tile b{display:block; font-size:14.5px; margin-top:2px; overflow-wrap:anywhere}
 .pay{padding:0 16px 16px}
@@ -319,7 +320,7 @@ a.mchip{background:#e7f7f8; color:var(--brand-deep)}
 .pay-row button.paid{border:none; background:var(--ok); color:#fff; font-weight:800; font-size:12.5px; padding:8px 12px; border-radius:10px}
 .pay-list{margin-top:12px}
 .pay-owner{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
-.pay-owner button{border:none; background:#f4efe4; color:var(--ink); font-weight:700; font-size:13px; padding:9px 12px; border-radius:10px}
+.pay-owner button{border:none; background:var(--soft); color:var(--ink); font-weight:700; font-size:13px; padding:9px 12px; border-radius:10px}
 .warn{background:#fff5ee; border:1px solid #f5c9a9; color:#6b2e08; border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.4; margin-bottom:12px}
 @media (max-width:700px){.top{position:relative}}
 
@@ -354,7 +355,7 @@ body{background:var(--bg)}
 .hero .event-line{margin-top:12px; font-weight:600; opacity:.95}
 .hero-code{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px}
 .hero-code .owner-code{background:rgba(255,255,255,.16); padding:7px 12px; font-size:13px}
-.hero-code .edit-ev{background:#fff; color:var(--hero2); border:none; padding:7px 12px; border-radius:20px; font-weight:800; font-size:12.5px;
+.hero-code .edit-ev{background:var(--card); color:var(--hero2); border:none; padding:7px 12px; border-radius:20px; font-weight:800; font-size:12.5px;
   display:inline-flex; align-items:center; gap:6px}
 .hero .gauge{background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:14px 16px; margin-top:18px; backdrop-filter:blur(8px)}
 .hero .gauge-bar{height:10px}
@@ -365,7 +366,7 @@ body{background:var(--bg)}
 .panel,.cat,.help{margin-top:14px}
 
 /* -- raccourcis (comme « Quick actions ») -- */
-.qa{background:#fff; border-radius:24px; box-shadow:var(--shadow); padding:16px 10px 12px; display:grid;
+.qa{background:var(--card); border-radius:24px; box-shadow:var(--shadow); padding:16px 10px 12px; display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px}
 .qa button,.qa a{border:none; background:none; display:flex; flex-direction:column; align-items:center; gap:7px; padding:4px 2px;
   font-size:11.5px; font-weight:700; color:var(--ink); text-decoration:none; line-height:1.2; text-align:center; font-family:inherit}
@@ -381,7 +382,7 @@ body{background:var(--bg)}
 .sec-title span{font-size:12.5px; font-weight:700; color:var(--muted)}
 
 /* -- cartes de rubrique -- */
-.cat-head{background:#fff !important; color:var(--ink); padding:14px 16px 12px; gap:12px; border-bottom:1px solid var(--line)}
+.cat-head{background:var(--card) !important; color:var(--ink); padding:14px 16px 12px; gap:12px; border-bottom:1px solid var(--line)}
 .cat-head .cat-ic{width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center; color:#fff; flex:0 0 auto}
 .cat-head .cat-ic .ico{width:20px; height:20px}
 .cat-title{flex:1; min-width:0}
@@ -396,9 +397,9 @@ body{background:var(--bg)}
 .ib{background:transparent; width:34px; height:34px; border-radius:11px; color:#8aa09e}
 .ib:hover{background:var(--soft)}
 .ib.del{color:#e8868a}
-.add-row{background:#fff; border-top:1px solid var(--line); padding:12px 14px}
+.add-row{background:var(--card); border-top:1px solid var(--line); padding:12px 14px}
 .add-row input{background:var(--soft); border:1px solid transparent; border-radius:14px; padding:12px 14px}
-.add-row input:focus{outline:none; border-color:var(--brand); background:#fff}
+.add-row input:focus{outline:none; border-color:var(--brand); background:var(--card)}
 .add-row .add-btn{border-radius:14px; width:48px; padding:0; background:linear-gradient(160deg,var(--hero2),var(--hero3))}
 .panel-head{padding:16px 16px 12px}
 .panel-head > .ico{width:36px; height:36px; padding:8px; border-radius:12px; background:var(--soft)}
@@ -435,7 +436,7 @@ body{background:var(--bg)}
 .avatar{overflow:hidden}
 .avatar img{width:100%; height:100%; object-fit:cover; display:block}
 .avatar-btn{position:relative; border:none; background:none; padding:0; flex:0 0 auto; color:inherit; cursor:pointer}
-.avatar-edit{position:absolute; right:-3px; bottom:-3px; width:22px; height:22px; border-radius:50%; background:#fff; color:var(--hero2);
+.avatar-edit{position:absolute; right:-3px; bottom:-3px; width:22px; height:22px; border-radius:50%; background:var(--card); color:var(--hero2);
   display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .avatar-edit .ico{width:12px; height:12px}
 .avatar.big{width:84px; height:84px; font-size:26px; background:var(--soft); color:var(--hero2); border:3px solid #fff; box-shadow:var(--shadow-s)}
@@ -443,8 +444,8 @@ body{background:var(--bg)}
 .profile-row{width:100%; display:flex; align-items:center; gap:12px; border:none; background:var(--soft); border-radius:18px; padding:12px 14px; margin:4px 0 16px; text-align:left; font-family:inherit; color:var(--ink)}
 .profile-row b{display:block; font-size:16px} .profile-row small{display:block; color:var(--muted); font-weight:600; font-size:12.5px; margin-top:2px}
 .profile-row > span:nth-child(2){flex:1; min-width:0}
-.profile-mod{display:inline-flex; align-items:center; gap:5px; background:#fff; color:var(--hero2); font-weight:800; font-size:12.5px; padding:7px 11px; border-radius:20px}
-.avatar.mid{width:54px; height:54px; font-size:18px; background:#fff; color:var(--hero2); border:2px solid #fff}
+.profile-mod{display:inline-flex; align-items:center; gap:5px; background:var(--card); color:var(--hero2); font-weight:800; font-size:12.5px; padding:7px 11px; border-radius:20px}
+.avatar.mid{width:54px; height:54px; font-size:18px; background:var(--card); color:var(--hero2); border:2px solid #fff}
 .avatar.huge{width:168px; height:168px; font-size:52px; background:var(--soft); color:var(--hero2); border:4px solid #fff; box-shadow:var(--shadow)}
 .photo-view{display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:6px 0 18px}
 .photo-view b{font-size:19px; margin-top:8px} .photo-view small{color:var(--muted); font-weight:600}
@@ -456,6 +457,15 @@ body{background:var(--bg)}
 .crop-box canvas{border-radius:18px; touch-action:none; background:#0d2b2e; cursor:grab}
 .crop-zoom{display:flex; align-items:center; gap:10px; margin:0 6px 16px; color:var(--muted)}
 .crop-zoom input{flex:1; accent-color:var(--hero2)}
+.seg{display:flex; background:var(--soft); border-radius:14px; padding:4px; gap:4px; margin:4px 0 6px}
+.seg button{flex:1; border:none; background:none; padding:11px; border-radius:11px; font-weight:800; font-family:inherit; color:var(--muted); font-size:14px}
+.seg button.on{background:var(--card); color:var(--hero2); box-shadow:var(--shadow-s)}
+.warn-box.info{background:#e7f5ff; color:#1c4f7a} [data-theme=dark] .warn-box.info{background:rgba(77,171,247,.12); color:#a5d8ff}
+.linkish{border:none; background:none; padding:0; color:inherit; font-weight:800; text-decoration:underline; font-family:inherit; font-size:inherit}
+.set-title{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:18px 4px 8px}
+.warn-box{background:#fff0f0; color:#a61e1e; border-radius:16px; padding:14px 16px; font-size:14px; line-height:1.45; margin-bottom:14px}
+[data-theme=dark] .warn-box{background:rgba(255,107,107,.12); color:#ffa8a8}
+.btn-danger{flex:1; border:none; border-radius:15px; padding:14px; background:#c92a2a; color:#fff; font-weight:800; font-family:inherit; font-size:15px}
 .set-list{display:flex; flex-direction:column; background:var(--soft); border-radius:18px; overflow:hidden; margin-top:6px}
 .set-list button{border:none; background:none; display:flex; align-items:center; gap:12px; padding:15px 16px; font-weight:700; font-size:14.5px; color:var(--ink); text-align:left; font-family:inherit; border-top:1px solid #e3ecec}
 .set-list button:first-child{border-top:none}
@@ -465,7 +475,7 @@ body{background:var(--bg)}
 .profile-btns{display:flex; flex-direction:column; gap:8px; flex:1}
 .profile-btns button{display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:14px; padding:11px}
 .organizer{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13.5px; font-weight:600; opacity:.95}
-.badge-admin{background:#fff; color:var(--hero2); font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; border-radius:20px}
+.badge-admin{background:var(--card); color:var(--hero2); font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; border-radius:20px}
 .hello h1{font-family:'Bricolage Grotesque',sans-serif; font-size:21px; margin:0; line-height:1.1}
 .hello small{display:block; font-size:12.5px; opacity:.85; font-weight:600; margin-top:2px}
 .hello > div{min-width:0; flex:1}
@@ -476,8 +486,8 @@ body{background:var(--bg)}
 .stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:20px}
 .stat{background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:12px 14px}
 .stat b{display:block; font-family:'Bricolage Grotesque',sans-serif; font-size:26px; line-height:1}
-.stat span{display:block; font-size:12px; font-weight:600; opacity:.85; margin-top:4px}
-.new-btn{width:100%; border:none; border-radius:22px; background:#fff; box-shadow:var(--shadow); padding:14px 16px; display:flex; align-items:center; gap:14px;
+.stat span{display:block; font-size:12px; font-weight:600; opacity:.85; margin-top:4px; overflow-wrap:anywhere}
+.new-btn{width:100%; border:none; border-radius:22px; background:var(--card); box-shadow:var(--shadow); padding:14px 16px; display:flex; align-items:center; gap:14px;
   color:var(--ink); text-align:left; font-family:inherit}
 .new-btn .qi{width:48px; height:48px; border-radius:16px; background:linear-gradient(160deg,var(--hero2),var(--hero3)); color:#fff; display:flex; align-items:center; justify-content:center; flex:0 0 auto}
 .new-btn b{display:block; font-size:16px} .new-btn small{display:block; color:var(--muted); font-size:12.5px; margin-top:2px; font-weight:500}
@@ -506,11 +516,11 @@ body{background:var(--bg)}
 .home .card{margin-top:14px}
 .home .card:first-child{margin-top:0}
 .feat{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px}
-.feat div{background:#fff; border-radius:18px; box-shadow:var(--shadow-s); padding:14px 10px; text-align:center; font-size:12px; font-weight:700; line-height:1.3}
+.feat div{background:var(--card); border-radius:18px; box-shadow:var(--shadow-s); padding:14px 10px; text-align:center; font-size:12px; font-weight:700; line-height:1.3}
 .feat .qi{width:42px; height:42px; border-radius:14px; margin:0 auto 8px; display:flex; align-items:center; justify-content:center}
 .tabs{background:var(--soft); border-radius:14px}
 .field input,.field textarea,.field select{background:var(--soft); border:1px solid transparent; border-radius:14px}
-.field input:focus,.field textarea:focus,.field select:focus{outline:none; border-color:var(--brand); background:#fff}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none; border-color:var(--brand); background:var(--card)}
 .btn-full,.btn-primary{background:linear-gradient(160deg,var(--hero2),var(--hero3))}
 .btn-full{border-radius:16px; padding:15px}
 .sheet{border-radius:28px 28px 0 0; padding:12px 20px calc(env(safe-area-inset-bottom) + 24px)}
@@ -529,7 +539,7 @@ body{background:var(--bg)}
 .gate-top{text-align:center}
 .gate-body{max-width:460px; margin:-52px auto 0; padding:0 16px 60px; text-align:left}
 @media (min-width:900px){.gate-top{border-radius:0 0 30px 30px; padding:56px 20px 90px}}
-.code-in{border-radius:18px; background:#fff; box-shadow:var(--shadow-s)}
+.code-in{border-radius:18px; background:var(--card); box-shadow:var(--shadow-s)}
 
 /* -- ordinateur -- */
 @media (max-width:899px){
@@ -566,7 +576,86 @@ body{background:var(--bg)}
 }
 [dir=rtl] .ico-flip,[dir=rtl] .round .ico,[dir=rtl] .mround .ico,[dir=rtl] .sheet-back .ico,[dir=rtl] .new-btn > .ico,[dir=rtl] .set-list .ico:last-child{transform:scaleX(-1)}
 .i18n-wait body{visibility:hidden}
+.type-badge.solo{background:var(--soft); color:var(--hero2); margin:0 0 14px}
+
+/* ================= MODE SOMBRE (automatique ou choisi dans les paramètres) ================= */
+[data-theme=dark]{
+  --bg:#0b1618; --card:#12232700; --card:#132629; --soft:#1a3236; --line:#25403f;
+  --ink:#e4f0ef; --muted:#93aba9; --hero2:#4cc9d1; --brand:#22d3db;
+  --shadow:0 10px 30px rgba(0,0,0,.35); --shadow-s:0 3px 12px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+[data-theme=dark] body{background:var(--bg); color:var(--ink)}
+[data-theme=dark] .hero,[data-theme=dark] .home-top{background:radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.08), transparent 55%), linear-gradient(160deg,#03272b 0%,#07484d 55%,#0b6f78 100%)}
+[data-theme=dark] .minibar{background:linear-gradient(160deg,#03272b,#07484d)}
+[data-theme=dark] .btn-full,[data-theme=dark] .btn-primary,[data-theme=dark] .add-row .add-btn,[data-theme=dark] .chip.add,
+[data-theme=dark] .ev-actions .b-open,[data-theme=dark] .new-btn .qi,[data-theme=dark] .tabbar .fab .fi{background:linear-gradient(160deg,#0a7075,#12a5b7); color:#fff}
+[data-theme=dark] .tabbar{background:rgba(14,28,31,.94); border-top-color:var(--line)}
+[data-theme=dark] .sheet,[data-theme=dark] .card,[data-theme=dark] .panel,[data-theme=dark] .cat,[data-theme=dark] .ev-card,[data-theme=dark] .qa,[data-theme=dark] .new-btn,[data-theme=dark] .feat div{background:var(--card); border-color:var(--line); color:var(--ink)}
+[data-theme=dark] .cat-head{background:var(--card) !important}
+[data-theme=dark] .help{background:var(--card)}
+[data-theme=dark] input,[data-theme=dark] textarea,[data-theme=dark] select{color:var(--ink)}
+[data-theme=dark] input::placeholder,[data-theme=dark] textarea::placeholder{color:#6f8987}
+[data-theme=dark] .field input,[data-theme=dark] .field textarea,[data-theme=dark] .field select,[data-theme=dark] .add-row input{background:var(--soft)}
+[data-theme=dark] .field input:focus,[data-theme=dark] .add-row input:focus{background:#0f1f22}
+[data-theme=dark] .item.done{background:rgba(43,138,62,.12)}
+[data-theme=dark] .check{border-color:#3d5a5a}
+[data-theme=dark] .code-box{background:rgba(245,159,0,.1); border-color:rgba(245,159,0,.3)}
+[data-theme=dark] .qa .qi.c1,[data-theme=dark] .ev-ic{background:rgba(76,201,209,.14); color:#4cc9d1}
+[data-theme=dark] .qa .qi.c2{background:rgba(64,192,87,.14); color:#69db7c}
+[data-theme=dark] .qa .qi.c3{background:rgba(255,146,43,.14); color:#ffa94d}
+[data-theme=dark] .qa .qi.c4{background:rgba(151,117,250,.16); color:#b197fc}
+[data-theme=dark] .ev-meta span{color:#b9cccb}
+[data-theme=dark] .set-list button,[data-theme=dark] .profile-row,[data-theme=dark] .photo-acts button{color:var(--ink)}
+[data-theme=dark] .set-list .danger,[data-theme=dark] .set-list .danger .ico{color:#ff8787}
+[data-theme=dark] .cookie,[data-theme=dark] .toast{background:#1d363a; color:var(--ink)}
+[data-theme=dark] .status{background:rgba(19,38,41,.92)}
+[data-theme=dark] .avatar.big,[data-theme=dark] .avatar.huge,[data-theme=dark] .avatar.mid{border-color:var(--card)}
+[data-theme=dark] .badge-admin,[data-theme=dark] .hero-code .edit-ev{background:#e4f0ef; color:#07484d}
+[data-theme=dark] .round,[data-theme=dark] .mround{background:rgba(255,255,255,.12)}
+[data-theme=dark] .profile-mod,[data-theme=dark] .sheet-back{background:var(--soft)}
+[data-theme=dark] a{color:#4cc9d1}
+[data-theme=dark] .ev-actions .b-del{background:rgba(255,107,107,.12); color:#ff8787}
+[data-theme=dark] .seg button.on{background:var(--card)}
+[data-theme=dark] .cookie .c-yes{background:linear-gradient(160deg,#0a7075,#12a5b7); color:#fff}
+[data-theme=dark] .cookie .c-no{background:var(--soft); color:var(--ink)}
+
+/* Très petits écrans (montre connectée, vieux téléphones) : tout se resserre, rien ne dépasse. */
+img,video,canvas,svg{max-width:100%}
+.tabbar button,.tabbar a{min-width:0}
+.tabs button{min-width:0}
+@media (max-width:300px){
+  body{font-size:14px}
+  .tabbar{padding-left:2px; padding-right:2px; overflow-x:clip}
+  .tabbar button,.tabbar a{flex:1 1 0}
+  .tabbar button,.tabbar a{font-size:9px; gap:2px}
+  .tabbar button span,.tabbar a span{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .tabbar .ico{width:18px; height:18px}
+  .tabbar .fab .fi{width:40px; height:40px; margin-top:-18px; border-radius:14px}
+  .minibar{gap:6px; padding-left:6px; padding-right:6px}
+  .mround{width:30px; height:30px}
+  .round{width:32px; height:32px}
+  .toast-zone{left:6px; right:6px}
+  .status{display:none}
+  .sheet{padding-left:12px; padding-right:12px}
+  h1{font-size:22px; overflow-wrap:anywhere}
+  .tabs button{font-size:11px; padding-left:2px; padding-right:2px; white-space:normal}
+  .hello{gap:8px} .hello h1{font-size:15px} .hello small{font-size:10px} .hello .avatar-btn{transform:scale(.7); transform-origin:left center; margin-right:-14px}
+  .stats{gap:6px} .stat{padding:8px 6px; border-radius:12px; text-align:center} .stat b{font-size:18px} .stat span{font-size:9px; overflow-wrap:anywhere}
+}
 </style>
+<script>
+/* Thème : "auto" (suit le téléphone / l'ordinateur), "clair" ou "sombre" — réglé dans les paramètres. */
+(function(){
+  let t="auto"; try{ t=localStorage.getItem('djocho_theme')||"auto"; }catch(e){}
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  const appliquer=()=>{ const sombre = t==="sombre" || (t==="auto" && mq.matches);
+    document.documentElement.dataset.theme = sombre ? "dark" : "light";
+    const m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', sombre ? "#03272b" : "#0a7075"); };
+  appliquer(); try{ mq.addEventListener('change', ()=>{ try{ t=localStorage.getItem('djocho_theme')||"auto"; }catch(e){} appliquer(); }); }catch(e){}
+  window.__appliquerTheme = v => { t=v; try{ localStorage.setItem('djocho_theme', v); }catch(e){} appliquer(); };
+})();
+</script>
 </head>
 <body>
 
@@ -596,6 +685,8 @@ body{background:var(--bg)}
 <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 5"/><path d="m3 12 1.5 1.5L7 11"/><path d="m3 18 1.5 1.5L7 17"/><path d="M11 6h10M11 12h10M11 18h10"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
@@ -751,8 +842,9 @@ async function call(url, body, extra){
   return b;
 }
 const eventUrl = s => location.origin + "/e/" + s;
-/* Partage : sur téléphone, la feuille de partage du système s'ouvre (WhatsApp, puis on choisit
-   la personne ou le groupe) et le message part AVEC le lien. Sinon, WhatsApp avec le message déjà écrit. */
+/* Partage : sur téléphone, la feuille de partage du système s'ouvre (WhatsApp, Snapchat, Instagram,
+   Messenger, SMS…) et le message part AVEC le lien. Sinon (ordinateur), une petite feuille propose
+   WhatsApp, Telegram, l'e-mail ou de copier le message pour le coller où on veut. */
 const MSG = {
   fr:{lien:(t,u)=>`${t} — on s'organise sur DJOCHO ! Ouvre la liste ici : ${u}\nJe t'envoie le code d'accès à part.`, code:(t,c)=>`Code d'accès pour « ${t} » sur DJOCHO : ${c}`},
   en:{lien:(t,u)=>`${t} — let's get organised on DJOCHO! Open the list here: ${u}\nI'll send you the access code separately.`, code:(t,c)=>`Access code for “${t}” on DJOCHO: ${c}`},
@@ -766,8 +858,27 @@ async function shareText(text){
     try{ await navigator.share({text}); return; }
     catch(e){ if(e && e.name==='AbortError') return; }
   }
-  const w = window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), "_blank", "noopener");
-  if(!w) location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
+  partageSheet(text);
+}
+let PARTAGE_TXT = "";
+function partageVia(k){
+  const t = encodeURIComponent(PARTAGE_TXT);
+  const u = {wa:"https://api.whatsapp.com/send?text="+t, tg:"https://t.me/share/url?url=%20&text="+t, mail:"mailto:?subject=DJOCHO&body="+t}[k];
+  if(!u) return;
+  if(k==="mail"){ location.href=u; return; }
+  const w = window.open(u, "_blank", "noopener"); if(!w) location.href = u;
+}
+function partageSheet(text){
+  PARTAGE_TXT = String(text||"");
+  openSheet(`<h3>${ic('share')} Partager</h3>
+    <p class="hint">Choisis où envoyer le message.</p>
+    <div class="set-list">
+      <button onclick="partageVia('wa')">${ic('share','sm')}<span>WhatsApp</span>${ic('chev','sm')}</button>
+      <button onclick="partageVia('tg')">${ic('share','sm')}<span>Telegram</span>${ic('chev','sm')}</button>
+      <button onclick="partageVia('mail')">${ic('mail','sm')}<span>E-mail</span>${ic('chev','sm')}</button>
+      <button onclick="copy(PARTAGE_TXT)">${ic('copy','sm')}<span>Copier le message</span>${ic('chev','sm')}</button>
+    </div>
+    <div class="warn-box info" style="margin-top:12px">Pour Snapchat, Instagram, Facebook ou une autre application : copie le message, puis colle-le dans la conversation.</div>`);
 }
 function shareLink(i){ const e=myEvents[i]; if(e) shareText(linkMsg(e.titre, e.slug)); }
 function shareCode(i){ const e=myEvents[i]; if(e) shareText(codeMsg(e.titre, e.access_code)); }
@@ -839,7 +950,7 @@ function renderHome(msg){
   <div class="home-top">
     <img class="home-logo" src="/logo.webp" alt="Logo DJOCHO" width="96" height="96">
     <h1 class="wordmark">DJOCHO</h1>
-    <p>Pique-nique, randonnée, cinéma, anniversaire… Crée ta sortie, donne le rendez-vous, partage le lien sur WhatsApp, et chacun dit ce qu'il apporte.</p>
+    <p>Pique-nique, randonnée, cinéma, anniversaire… Crée ta sortie, donne le rendez-vous, partage le lien sur tes messageries et réseaux sociaux, et chacun dit ce qu'il apporte.</p>
   </div>
   <div class="wrap app-body">
     <div class="card">
@@ -865,11 +976,11 @@ function renderHome(msg){
       <h2>Comment ça marche</h2>
       <div class="steps3">
         <div><b class="n">1</b><span><b>Crée ton compte</b> et ta sortie : choisis le type (pique-nique, randonnée, cinéma…), le lieu et le point de rendez-vous. Djocho propose la liste qui va avec.</span></div>
-        <div><b class="n">2</b><span><b>Partage le lien et le code d'accès</b> à ta famille ou tes potes (par exemple sur WhatsApp).</span></div>
+        <div><b class="n">2</b><span><b>Partage le lien et le code d'accès</b> à ta famille ou tes potes, sur la messagerie ou le réseau social de ton choix.</span></div>
         <div><b class="n">3</b><span><b>Chacun ajoute ce qu'il apporte</b>, sans créer de compte. Sans le code, personne ne peut ouvrir votre liste, même avec le lien.</span></div>
       </div>
     </div>
-    <div class="foot"><button onclick="langSheet()">${ic('globe','sm')} <span data-notr>${LANGS[LANG].nom}</span></button> · <button onclick="cookieBanner(true)">Gérer les cookies</button></div>
+    <div class="foot"><button onclick="langSheet()">${ic('globe','sm')} <span data-notr>${LANGS[LANG].nom}</span></button> · <button onclick="themeSheet()">${ic('moon','sm')} Apparence</button> · <button onclick="rappelsSheet()">${ic('bell','sm')} Rappels</button> · <button onclick="cookieBanner(true)">Gérer les cookies</button></div>
   </div>
   </div>`;
 }
@@ -939,15 +1050,15 @@ function renderDashboard(){
       <div class="ev-actions">
         <a class="b-open" href="/e/${esc(e.slug)}">Ouvrir la liste</a>
         <button class="b-wa" onclick="shareLink(${i})">${ic('share','sm')} Envoyer le lien</button>
-        <button class="b-wa" style="background:#128c7e" onclick="shareCode(${i})">${ic('key','sm')} Envoyer le code</button>
+        <button class="b-wa b-code" onclick="shareCode(${i})">${ic('key','sm')} Envoyer le code</button>
         <button class="b-copy" onclick="copy('${esc(eventUrl(e.slug))}')">${ic('copy','sm')} Copier le lien</button>
         <button class="b-del" onclick="deleteEvent('${e.id}')">${ic('trash','sm')} Supprimer</button>
       </div>
     </div>`;
   });
-  html += `</div><div class="foot"><button onclick="langSheet()">${ic('globe','sm')} <span data-notr>${LANGS[LANG].nom}</span></button> · <button onclick="cookieBanner(true)">Gérer les cookies</button></div></div></div>`;
+  html += `</div><div class="foot"><button onclick="langSheet()">${ic('globe','sm')} <span data-notr>${LANGS[LANG].nom}</span></button> · <button onclick="themeSheet()">${ic('moon','sm')} Apparence</button> · <button onclick="rappelsSheet()">${ic('bell','sm')} Rappels</button> · <button onclick="cookieBanner(true)">Gérer les cookies</button></div></div></div>`;
   html += `<nav class="tabbar" aria-label="Navigation">
-    <button class="on" onclick="scrollTo({top:0,behavior:'smooth'})">${ic('home')}<span>Sorties</span></button>
+    <button class="on" onclick="scrollTo({top:0,behavior:'smooth'})">${ic('home')}<span>Accueil</span></button>
     <button class="fab" aria-label="Créer une sortie" onclick="newEvent()"><span class="fi">${ic('plus')}</span><span>Nouvelle</span></button>
     <button onclick="compteSheet()">${ic('user')}<span>Compte</span></button>
   </nav>`;
@@ -965,13 +1076,136 @@ function compteSheet(){
       <div class="id-row"><input id="pf-name" maxlength="40" value="${esc(meUser.name)}" style="flex:1" onkeydown="if(event.key==='Enter')saveName()">
       <button class="btn-primary" style="flex:0 0 auto;padding:0 18px;border-radius:14px" onclick="saveName()">Enregistrer</button></div></div>
     <div class="err" id="pf-err"></div>
+    <div class="set-title">Préférences</div>
     <div class="set-list">
-      ${!enAppli()?`<button onclick="guideInstall()">${ic('phone','sm')}<span>Installer l'appli sur mon téléphone</span>${ic('chev','sm')}</button>`:""}
+      <button onclick="rappelsSheet()">${ic('bell','sm')}<span>Rappels avant le rendez-vous</span><small>${rappelsEtat()}</small>${ic('chev','sm')}</button>
+      <button onclick="themeSheet()">${ic('moon','sm')}<span>Apparence</span><small>${themeNom()}</small>${ic('chev','sm')}</button>
       <button onclick="langSheet()">${ic('globe','sm')}<span>Langue</span><small data-notr>${LANGS[LANG].nom}</small>${ic('chev','sm')}</button>
+      ${!enAppli()?`<button onclick="guideInstall()">${ic('phone','sm')}<span>Installer l'appli sur mon téléphone</span>${ic('chev','sm')}</button>`:""}
       <button onclick="closeSheet();cookieBanner(true)">${ic('shield','sm')}<span>Gérer les cookies</span>${ic('chev','sm')}</button>
+    </div>
+    <div class="set-title">Mon compte</div>
+    <div class="set-list">
+      <button onclick="mdpSheet()">${ic('key','sm')}<span>Changer le mot de passe</span>${ic('chev','sm')}</button>
+      <button onclick="emailSheet()">${ic('mail','sm')}<span>Changer l'adresse email</span>${ic('chev','sm')}</button>
       <button class="danger" onclick="closeSheet();logout()">${ic('logout','sm')}<span>Se déconnecter</span></button>
+      <button class="danger" onclick="supprimerSheet()">${ic('trash','sm')}<span>Supprimer mon compte</span>${ic('chev','sm')}</button>
     </div>`);
 }
+/* ============================================================
+   RAPPELS : une notification avant l'heure du rendez-vous (4 h avant par défaut).
+   Activés d'office ; le navigateur demande quand même la permission une fois.
+   ============================================================ */
+const DELAIS_RAPPEL = {60:"1 h avant", 240:"4 h avant", 1440:"1 jour avant"};
+function rappelsPref(){ try{ return Object.assign({actif:true, delai:240}, JSON.parse(localStorage.getItem('djocho_rappels')||"{}")); }catch(e){ return {actif:true, delai:240}; } }
+function rappelsSet(p){ try{ localStorage.setItem('djocho_rappels', JSON.stringify(p)); }catch(e){} }
+const pushPossible = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function rappelsEtat(){
+  const p=rappelsPref();
+  if(!p.actif) return "Désactivés";
+  if(pushPossible() && Notification.permission==='denied') return "Bloqués";
+  return DELAIS_RAPPEL[p.delai] || DELAIS_RAPPEL[240];
+}
+function b64VersOctets(b){ const p='='.repeat((4-b.length%4)%4), s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(s, c=>c.charCodeAt(0)); }
+let pushCle = null;
+/* geste = true quand la personne vient d'appuyer sur un bouton (le navigateur exige un geste pour demander). */
+async function activerRappels(geste){
+  const p=rappelsPref();
+  if(!p.actif || !pushPossible()) return false;
+  try{
+    if(Notification.permission==='default'){ if(!geste) return false; if(await Notification.requestPermission()!=='granted') return false; }
+    if(Notification.permission!=='granted') return false;
+    const reg = await navigator.serviceWorker.ready;
+    if(!pushCle){ pushCle = (await call('/api/push')).cle; }
+    if(!pushCle) return false;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64VersOctets(pushCle)});
+    const j = sub.toJSON();
+    await call('/api/push', {action:'subscribe', sub:j, delai_min:p.delai, actif:true, lang:LANG});
+    if(SLUG && !gated) await call('/api/push', {action:'follow', sub:j, e:SLUG}, codeHdr());
+    return true;
+  }catch(e){ return false; }
+}
+async function reglerRappels(changement){
+  const p=Object.assign(rappelsPref(), changement); rappelsSet(p);
+  try{
+    if(pushPossible() && Notification.permission==='granted'){
+      const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription();
+      if(sub) await call('/api/push', {action:'settings', sub:sub.toJSON(), delai_min:p.delai, actif:p.actif, lang:LANG});
+    }
+    if(p.actif) await activerRappels(true);
+  }catch(e){}
+  rappelsSheet();
+}
+function rappelsSheet(){
+  const p=rappelsPref(), iphoneSansAppli = estIphone() && !enAppli();
+  const bloque = pushPossible() && Notification.permission==='denied';
+  openSheet(`<h3>${ic('bell')} Rappels avant le rendez-vous</h3>
+    <p class="hint">Djocho t'envoie une notification avant l'heure du rendez-vous de tes sorties (cinéma, foot, pique-nique…).</p>
+    <div class="seg"><button class="${p.actif?'on':''}" onclick="reglerRappels({actif:true})">Activés</button><button class="${!p.actif?'on':''}" onclick="reglerRappels({actif:false})">Désactivés</button></div>
+    ${p.actif?`<div class="set-title">Quand ?</div><div class="set-list">${Object.entries(DELAIS_RAPPEL).map(([k,v])=>`<button onclick="reglerRappels({delai:${k}})"><span>${v}</span>${Number(k)===p.delai?ic('check','sm'):""}</button>`).join("")}</div>`:""}
+    ${iphoneSansAppli?`<div class="warn-box info">Sur iPhone, les notifications marchent seulement avec l'appli installée sur l'écran d'accueil. <button class="linkish" onclick="guideInstall()">Voir comment</button></div>`:""}
+    ${bloque?`<div class="warn-box">Les notifications sont bloquées pour Djocho dans les réglages de ton navigateur ou de ton téléphone. Autorise-les là-bas pour recevoir les rappels.</div>`:""}
+    ${!pushPossible() && !iphoneSansAppli?`<div class="warn-box info">Ce navigateur ne permet pas les notifications.</div>`:""}`);
+}
+
+/* Apparence : automatique (suit le téléphone ou l'ordinateur), clair ou sombre. */
+const THEMES = {auto:"Automatique", clair:"Clair", sombre:"Sombre"};
+function themePref(){ try{ return localStorage.getItem('djocho_theme')||"auto"; }catch(e){ return "auto"; } }
+function themeNom(){ return THEMES[themePref()] || THEMES.auto; }
+function themeSheet(){
+  const cur=themePref();
+  openSheet(`<h3>${ic('moon')} Apparence</h3>
+    <p class="hint">« Automatique » suit le mode clair ou sombre de ton téléphone ou de ton ordinateur.</p>
+    <div class="set-list">${Object.entries(THEMES).map(([k,v])=>`<button onclick="choisirTheme('${k}')"><span>${v}</span>${k===cur?ic('check','sm'):""}</button>`).join("")}</div>`);
+}
+function choisirTheme(k){ if(window.__appliquerTheme) window.__appliquerTheme(k); themeSheet(); }
+
+/* Mot de passe, email, suppression : on redemande toujours le mot de passe actuel. */
+function mdpSheet(){
+  openSheet(`<h3>${ic('key')} Changer le mot de passe</h3>
+    <div class="field"><label for="m-old">Mot de passe actuel</label><input id="m-old" type="password" autocomplete="current-password" maxlength="200"></div>
+    <div class="field"><label for="m-new">Nouveau mot de passe (8 caractères minimum)</label><input id="m-new" type="password" autocomplete="new-password" minlength="8" maxlength="200"></div>
+    <div class="field"><label for="m-new2">Confirme le nouveau mot de passe</label><input id="m-new2" type="password" autocomplete="new-password" maxlength="200"></div>
+    <p class="hint">Tes autres appareils seront déconnectés.</p>
+    <div class="err" id="m-err"></div>
+    <div class="sheet-btns"><button class="btn-ghost" onclick="compteSheet()">Annuler</button><button class="btn-primary" onclick="changerMdp()">Enregistrer</button></div>`);
+}
+async function changerMdp(){
+  const a=$('m-old').value, n=$('m-new').value, n2=$('m-new2').value;
+  if(n.length<8){ $('m-err').textContent="mot de passe trop court (8 caractères min)"; return; }
+  if(n!==n2){ $('m-err').textContent="Les deux nouveaux mots de passe ne sont pas pareils"; return; }
+  try{ await call('/api/auth',{action:'changePassword', password:a, new_password:n}); toast("Mot de passe changé", true); compteSheet(); }
+  catch(err){ $('m-err').textContent=err.message; }
+}
+function emailSheet(){
+  openSheet(`<h3>${ic('mail')} Changer l'adresse email</h3>
+    <p class="hint">Adresse actuelle : <b data-notr>${esc(meUser.email||"")}</b></p>
+    <div class="field"><label for="e-mail">Nouvelle adresse email</label><input id="e-mail" type="email" autocomplete="email" maxlength="200"></div>
+    <div class="field"><label for="e-pw">Mot de passe actuel</label><input id="e-pw" type="password" autocomplete="current-password" maxlength="200"></div>
+    <div class="err" id="e-err"></div>
+    <div class="sheet-btns"><button class="btn-ghost" onclick="compteSheet()">Annuler</button><button class="btn-primary" onclick="changerEmail()">Enregistrer</button></div>`);
+}
+async function changerEmail(){
+  try{ const r=await call('/api/auth',{action:'changeEmail', email:$('e-mail').value.trim(), password:$('e-pw').value});
+    meUser=Object.assign({},meUser,r.user); toast("Adresse email changée", true); compteSheet(); }
+  catch(err){ $('e-err').textContent=err.message; }
+}
+function supprimerSheet(){
+  openSheet(`<h3>${ic('trash')} Supprimer mon compte</h3>
+    <div class="warn-box">Ton compte et <b>toutes tes sorties</b> seront supprimés pour de bon : les listes, les réponses, les paiements et les photos. Les liens partagés ne marcheront plus. On ne peut pas revenir en arrière.</div>
+    <div class="field"><label for="d-pw">Mot de passe actuel</label><input id="d-pw" type="password" autocomplete="current-password" maxlength="200"></div>
+    <label class="check-line"><input type="checkbox" id="d-ok"> <span>Je comprends que tout sera supprimé.</span></label>
+    <div class="err" id="d-err"></div>
+    <div class="sheet-btns"><button class="btn-ghost" onclick="compteSheet()">Annuler</button><button class="btn-danger" onclick="supprimerCompte()">Supprimer mon compte</button></div>`);
+}
+async function supprimerCompte(){
+  if(!$('d-ok').checked){ $('d-err').textContent="Coche la case pour confirmer"; return; }
+  try{ await call('/api/auth',{action:'deleteAccount', password:$('d-pw').value});
+    sheetLocked=false; closeSheet(); meUser=null; myEvents=null; toast("Compte supprimé", true); authTab='signup'; renderHome(); }
+  catch(err){ $('d-err').textContent=err.message; }
+}
+
 /* Ma photo en grand, et juste dessous : prendre, choisir, retirer. */
 function voirPhoto(){
   openSheet(`<h3>${ic('user')} Ma photo de profil</h3>
@@ -1068,7 +1302,7 @@ function eventForm(v, mode){
   const types = Object.keys(TYPES).map(k=>`<button type="button" class="${k===formType?'on':''}" aria-pressed="${k===formType}"
       onclick="pickType('${k}','${mode}')">${ic(typeIc(k))}${esc(TYPES[k].label)}</button>`).join("");
   return `
-    <div class="field"><label>Type de sortie</label></div><div class="types">${types}</div>
+    ${mode==='edit' ? "" : `<div class="field"><label>Type de sortie</label></div><div class="types">${types}</div>`}
     <div class="field"><label for="f-t">Titre</label><input id="f-t" maxlength="80" value="${esc(v.titre)}" placeholder="ex : ${esc(t.label||'Sortie')} entre potes"></div>
     <div class="field"><label for="f-d">Date & heure du rendez-vous</label><input id="f-d" type="datetime-local" value="${esc(toLocalInput(v.date_event))}"></div>
     <div class="field"><label for="f-l">${esc(t.lieu)}</label><input id="f-l" maxlength="120" value="${esc(v.lieu)}" placeholder="${esc(t.lieuPh)}"></div>
@@ -1091,6 +1325,7 @@ async function newEvent(v){
     </div>`, !!v);
 }
 async function creerSortie(){
+  activerRappels(true);
   const v=formVals(); const titre=v.titre.trim();
   if(!titre){ toast("Donne un titre à ta sortie"); return; }
   try{
@@ -1200,7 +1435,7 @@ function showGate(msg){
     </form>
     <p class="hint" style="margin:16px 0 0;text-align:center;color:var(--muted);font-size:13.5px">Tu organises ta propre sortie ? <a href="/">Crée ton compte</a></p>
   </div>
-  <div class="foot"><button onclick="langSheet()">${ic('globe','sm')} <span data-notr>${LANGS[LANG].nom}</span></button> · <button onclick="cookieBanner(true)">Gérer les cookies</button></div></div>`;
+  <div class="foot"><button onclick="langSheet()">${ic('globe','sm')} <span data-notr>${LANGS[LANG].nom}</span></button> · <button onclick="themeSheet()">${ic('moon','sm')} Apparence</button> · <button onclick="rappelsSheet()">${ic('bell','sm')} Rappels</button> · <button onclick="cookieBanner(true)">Gérer les cookies</button></div></div>`;
   setTimeout(()=>{ const i=$('code-in'); if(i) i.focus(); },50);
 }
 async function tryCode(){
@@ -1403,7 +1638,7 @@ function render(){
   });
   html += `</div></div></div>`;
   html += `<nav class="tabbar" aria-label="Navigation">
-    ${ev.is_owner?`<a href="/">${ic('home')}<span>Sorties</span></a>`:""}
+    ${ev.is_owner?`<a href="/">${ic('home')}<span>Accueil</span></a>`:""}
     <button data-sec="sec-liste" onclick="goSec('sec-liste')">${ic('list')}<span>Liste</span></button>
     <button data-sec="sec-groupe" onclick="goSec('sec-groupe')">${ic('users')}<span>Groupe</span></button>
     ${payHtml?`<button data-sec="sec-pay" onclick="goSec('sec-pay')">${ic('coins')}<span>Cotisation</span></button>`:""}
@@ -1607,7 +1842,7 @@ async function confirmRemove(id){
       Envoie le nouveau code aux personnes qui restent (pas dans un groupe où ${esc(nom)} se trouve).</p>
       <div class="sheet-btns">
         <button class="btn-ghost" onclick="closeSheet()">Plus tard</button>
-        <button class="btn-primary" style="background:#25d366" onclick="shareText(codeMsg(ev.titre, ev.access_code))">Envoyer le nouveau code</button>
+        <button class="btn-primary" onclick="shareText(codeMsg(ev.titre, ev.access_code))">Envoyer le nouveau code</button>
       </div>`);
   }catch(e){ toast(e.message); }
 }
@@ -1616,6 +1851,7 @@ async function editEvent(v){
   if(!v){ formType = TYPES[ev.type] ? ev.type : "autre"; }
   openSheet(`
     <h3>${ic('calendar')} Infos de la sortie</h3>
+    <div class="type-badge solo">${ic(typeIc(formType))} ${esc(typeLabel(formType))}</div>
     ${eventForm(v||ev, 'edit')}
     <div class="sheet-btns">
       <button class="btn-ghost" onclick="closeSheet()">Annuler</button>
@@ -1773,6 +2009,7 @@ function pickId(v){
   document.querySelectorAll('#sheet .rsvp button').forEach(b=>{ const on=b.getAttribute('onclick').includes(`'${v}'`); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
 }
 async function saveIdentity(){
+  activerRappels(true);
   const clean = x => x.replace(/\s+/g," ").trim();
   const pre = clean($('id-pre').value), nom = clean($('id-nom').value);
   if(!pre || !nom){ $('id-err').textContent = "Écris ton prénom et ton nom"; return; }
@@ -2087,8 +2324,8 @@ function showReady(){
     <p class="hint">Envoie le lien à ton groupe, puis le code d'accès à part. Sans le code, personne ne peut ouvrir la liste.</p>
     <div class="code-box" style="margin:0 0 14px">Code d'accès : <b>${esc(ev.access_code||"")}</b></div>
     <div class="sheet-btns" style="flex-direction:column">
-      <button class="btn-primary" style="background:#25d366" onclick="shareText(linkMsg(ev.titre,SLUG))">${ic('share','sm')} Envoyer le lien</button>
-      <button class="btn-primary" style="background:#128c7e" onclick="shareText(codeMsg(ev.titre, ev.access_code))">${ic('share','sm')} Envoyer le code</button>
+      <button class="btn-primary" onclick="shareText(linkMsg(ev.titre,SLUG))">${ic('share','sm')} Envoyer le lien</button>
+      <button class="btn-primary btn-code" onclick="shareText(codeMsg(ev.titre, ev.access_code))">${ic('share','sm')} Envoyer le code</button>
       <button class="btn-ghost" onclick="copy(eventUrl(SLUG))">${ic('copy','sm')} Copier le lien</button>
       <button class="btn-ghost" onclick="closeSheet()">Plus tard</button>
     </div>`);
@@ -2104,7 +2341,7 @@ async function changeCodeHere(){
       <p class="hint">L'ancien code ne marche plus. Envoie le nouveau aux personnes invitées.</p>
       <div class="sheet-btns">
         <button class="btn-ghost" onclick="closeSheet()">Plus tard</button>
-        <button class="btn-primary" style="background:#25d366" onclick="shareText(codeMsg(ev.titre, ev.access_code))">Envoyer le code</button>
+        <button class="btn-primary" onclick="shareText(codeMsg(ev.titre, ev.access_code))">Envoyer le code</button>
       </div>`);
   }catch(e){ toast(e.message); }
 }
@@ -2175,6 +2412,7 @@ function setStatus(ok, err){
 ============================================================ */
 startI18n();
 cookieBanner(false);
+setTimeout(()=>activerRappels(false), 2500);
 if(SLUG){
   loadTypes().then(()=>sync(true));
   setInterval(()=>{ if(document.visibilityState==="visible") sync(false); }, POLL_MS);
@@ -2224,7 +2462,7 @@ function guideInstall(){
     <p class="hint">${estIphone()?"Sur iPhone, Apple demande de passer par Safari :":"Dans le menu de ton navigateur :"}</p>
     <div class="help-steps" style="margin-bottom:16px">
       ${estIphone()
-        ? etape(1,"Ouvre ce site dans <b>Safari</b> (pas dans WhatsApp ni Chrome).") + etape(2,`Appuie sur <b>Partager</b> ${ic('share','sm')} en bas de l'écran.`) + etape(3,"Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.")
+        ? etape(1,"Ouvre ce site dans <b>Safari</b> (pas depuis une autre application ni Chrome).") + etape(2,`Appuie sur <b>Partager</b> ${ic('share','sm')} en bas de l'écran.`) + etape(3,"Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.")
         : etape(1,"Ouvre le menu du navigateur (les <b>3 petits points</b>).") + etape(2,"Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.")}
     </div>
     <div class="sheet-btns"><button class="btn-primary" onclick="closeSheet()">Compris</button></div>`);

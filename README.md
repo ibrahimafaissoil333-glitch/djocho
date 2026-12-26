@@ -81,7 +81,8 @@ python manage.py runserver
 1. Créer une base PostgreSQL et y exécuter `schema.sql`.
 2. Importer ce dépôt dans Vercel (Python est détecté grâce à `requirements.txt`).
 3. Ajouter la variable d'environnement `DATABASE_URL` (l'adresse de connexion de la base).
-4. Déployer.
+4. Pour les rappels avant le rendez-vous : générer une paire de clés VAPID et ajouter `VAPID_PUBLIC` et `VAPID_PRIVATE`. Le fichier `.github/workflows/rappels.yml` appelle `/api/rappels` toutes les 10 minutes.
+5. Déployer.
 
 ## Auteur
 

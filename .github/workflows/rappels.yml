@@ -1,0 +1,14 @@
+# Envoie les rappels avant les rendez-vous (toutes les 10 minutes).
+name: Rappels
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  rappels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Lancer l'envoi des rappels
+        run: curl -fsS --max-time 30 https://djocho.vercel.app/api/rappels
