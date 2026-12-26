@@ -1043,6 +1043,7 @@ async function loadDashboard(){
   try{
     const r=await call("/api/events");
     meUser=r.user; myEvents=r.events; renderDashboard();
+    const h=location.hash; if(h==='#nouvelle'||h==='#compte'){ try{ history.replaceState(null,"","/"); }catch(e){} (h==='#nouvelle'?newEvent:compteSheet)(); }
   }catch(e){
     if(e.status===401) renderHome(); else renderHome(e.message);
   }
@@ -1538,7 +1539,7 @@ function render(){
   if(ev.infos)      evLine.push(`<span>${ic('message')} ${esc(ev.infos)}</span>`);
 
   if(ev.lieu) evLine.push(`<span>${ic('pin')} ${esc(ev.lieu)}</span>`);
-  document.body.classList.remove('no-tabs');
+  document.body.classList.toggle('no-tabs', !ev.is_owner);
   const mine0 = myReply();
   let html = `
   <header class="hero"><div class="hero-in">
@@ -1676,12 +1677,12 @@ function render(){
     html += `</div>`;
   });
   html += `</div></div></div>`;
-  html += `<nav class="tabbar" aria-label="Navigation">
-    ${ev.is_owner?`<a href="/">${ic('home')}<span>Accueil</span></a>`:""}
-    <button data-sec="sec-liste" onclick="goSec('sec-liste')">${ic('list')}<span>Liste</span></button>
-    <button data-sec="sec-groupe" onclick="goSec('sec-groupe')">${ic('users')}<span>Groupe</span></button>
-    ${payHtml?`<button data-sec="sec-pay" onclick="goSec('sec-pay')">${ic('coins')}<span>Cotisation</span></button>`:""}
-    ${rdvHtml?`<button data-sec="sec-infos" onclick="goSec('sec-infos')">${ic('pin')}<span>Infos</span></button>`:""}
+  /* Sur la page d'une sortie, pas d'onglets « Liste / Groupe / Cotisation / Infos » : tout est déjà sur la page.
+     L'organisateur garde la barre de l'appli ; l'invité n'en a pas besoin. */
+  if(ev.is_owner) html += `<nav class="tabbar" aria-label="Navigation">
+    <a href="/">${ic('home')}<span>Accueil</span></a>
+    <a class="fab" href="/#nouvelle" aria-label="Créer une sortie"><span class="fi">${ic('plus')}</span><span>Nouvelle</span></a>
+    <a href="/#compte">${ic('user')}<span>Compte</span></a>
   </nav>`;
 
   const keep = {}; let focusId=null, caret=null;
@@ -1690,23 +1691,16 @@ function render(){
   $('app').innerHTML = html;
   for(const id in keep){ const el=$(id); if(el) el.value=keep[id]; }
   if(focusId){ const el=$(focusId); if(el){ el.focus(); try{ el.setSelectionRange(caret,caret); }catch(e){} } }
-  markTab(); markMini();
+  markMini();
 }
 function markMini(){ const m=$('minibar'); if(m) m.classList.toggle('on', scrollY>170); }
-/* Barre d'onglets : va à la section, et montre où on se trouve. */
+/* Va à une section de la page. */
 function goSec(id){
   const el=$(id); if(!el) return;
   const y = el.getBoundingClientRect().top + scrollY - 12;
   scrollTo({top:Math.max(0,y), behavior:'smooth'});
 }
-function markTab(){
-  const bar=document.querySelector('.tabbar'); if(!bar) return;
-  let cur=null;
-  ['sec-infos','sec-pay','sec-groupe','sec-liste'].forEach(id=>{ const el=$(id); if(el && el.getBoundingClientRect().top < innerHeight*0.45) cur=id; });
-  if(!cur) cur='sec-liste';
-  bar.querySelectorAll('[data-sec]').forEach(b=>b.classList.toggle('on', b.dataset.sec===cur));
-}
-addEventListener('scroll', ()=>{ if(!markTab.t){ markTab.t=requestAnimationFrame(()=>{ markTab.t=0; markTab(); markMini(); }); } }, {passive:true});
+addEventListener('scroll', ()=>{ if(!markMini.t){ markMini.t=requestAnimationFrame(()=>{ markMini.t=0; markMini(); }); } }, {passive:true});
 function dismissHelp(){ helpSeen=true; lsSet('djocho_help_seen','1'); render(); }
 
 async function quickAdd(ci){

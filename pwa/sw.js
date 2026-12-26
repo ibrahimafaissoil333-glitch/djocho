@@ -2,7 +2,7 @@
    - La page et les icônes sont gardées sur le téléphone : l'appli s'ouvre même sans réseau.
    - Toujours le réseau d'abord : dès qu'il y a internet, on a la dernière version.
    - Les données (/api/…) ne sont JAMAIS gardées : la liste, les codes et les comptes restent sur le serveur. */
-const VERSION = "djocho-v3";
+const VERSION = "djocho-v4";
 const COQUILLE = ["/", "/logo.webp", "/manifest.webmanifest", "/icones/icone-192.png", "/icones/icone-512.png"];
 
 self.addEventListener("install", (e) => {
