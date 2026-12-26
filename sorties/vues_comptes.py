@@ -1,10 +1,12 @@
-"""Comptes organisateurs : inscription, connexion, déconnexion, « qui suis-je »."""
+"""Comptes organisateurs : inscription, connexion, déconnexion, « qui suis-je », mot de passe oublié."""
+import hashlib
 import re
 import secrets
 
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 
+from .courriel import envoi_possible, envoyer_lien_oubli
 from .models import Compte, Session
 from .outils import Refus, empreinte_mdp, image, texte, verifier_mdp
 from .securite import (api, compte_connecte, corps_json, essais_compte, fermer_session, ip_client,
@@ -40,7 +42,7 @@ def mot_de_passe(v):
 def auth(request):
     if request.method == "GET":
         c = compte_connecte(request)
-        return JsonResponse({"user": profil(c) if c else None})
+        return JsonResponse({"user": profil(c) if c else None, "oubli": envoi_possible()})
 
     b = corps_json(request)
     ip = ip_client(request)
@@ -131,6 +133,47 @@ def auth(request):
             sql("delete from app_users where id = %s", [c.id])
         r = JsonResponse({"ok": True})
         fermer_session(request, r)
+        return r
+
+    if action == "forgot":
+        # Mot de passe oublié : on envoie un lien par email, valable 30 minutes, utilisable une fois.
+        # La réponse est toujours la même : on ne dit jamais si l'email a un compte ou non.
+        if not envoi_possible():
+            raise Refus("cette fonction n'est pas encore disponible", 503)
+        email = email_propre(b.get("email"))
+        if essais_compte("oubli:" + ip, 60) >= 5 or essais_compte("oubli:" + email, 60) >= 3:
+            raise Refus("trop de demandes, réessaie dans une heure", 429)
+        noter_essai_compte("oubli:" + ip, "oubli:" + email)
+        c = Compte.objects.filter(email=email).first()
+        if c:
+            jeton = secrets.token_urlsafe(32)
+            sql("delete from password_resets where user_id = %s or expires_at < now()", [c.id])
+            sql("insert into password_resets (token_hash, user_id, expires_at) values (%s, %s, now() + interval '30 minutes')",
+                [hashlib.sha256(jeton.encode()).hexdigest(), c.id])
+            envoyer_lien_oubli(c.email, c.name, jeton, b.get("lang"))
+        return JsonResponse({"ok": True})
+
+    if action == "reset":
+        # Nouveau mot de passe avec le lien reçu par email.
+        if essais_compte("reset:" + ip, 15) >= 20:
+            raise Refus("trop d'essais, réessaie dans 15 minutes", 429)
+        jeton = b.get("token") if isinstance(b.get("token"), str) else ""
+        nouveau = empreinte_mdp(mot_de_passe(b.get("new_password")))
+        ligne = sql("""delete from password_resets where token_hash = %s and expires_at > now()
+                       returning user_id""", [hashlib.sha256(jeton[:100].encode()).hexdigest()])
+        if not ligne:
+            noter_essai_compte("reset:" + ip)
+            raise Refus("ce lien n'est plus valable : redemande un email", 400)
+        c = Compte.objects.filter(id=ligne[0][0]).first()
+        if not c:
+            raise Refus("ce lien n'est plus valable : redemande un email", 400)
+        c.empreinte = nouveau
+        with transaction.atomic():
+            c.save(update_fields=["empreinte"])
+            Session.objects.filter(compte=c).delete()      # tous les appareils sont déconnectés
+            sql("delete from app_login_fail where email = %s", [c.email])
+        r = JsonResponse({"user": profil(c)})
+        ouvrir_session(r, c.id)
         return r
 
     if action == "logout":

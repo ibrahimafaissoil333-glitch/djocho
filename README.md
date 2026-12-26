@@ -82,7 +82,8 @@ python manage.py runserver
 2. Importer ce dépôt dans Vercel (Python est détecté grâce à `requirements.txt`).
 3. Ajouter la variable d'environnement `DATABASE_URL` (l'adresse de connexion de la base).
 4. Pour les rappels avant le rendez-vous : générer une paire de clés VAPID et ajouter `VAPID_PUBLIC` et `VAPID_PRIVATE`. Le fichier `.github/workflows/rappels.yml` appelle `/api/rappels` toutes les 10 minutes.
-5. Déployer.
+5. Pour « Mot de passe oublié » : ajouter `SMTP_USER` et `SMTP_PASSWORD` (par exemple une adresse Gmail et un mot de passe d'application). Sans eux, le lien reste caché.
+6. Déployer.
 
 ## Auteur
 
